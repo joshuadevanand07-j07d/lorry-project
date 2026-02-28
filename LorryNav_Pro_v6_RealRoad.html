@@ -1,0 +1,2026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>LorryNav Pro India — Advanced Fleet Navigator</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Barlow+Condensed:wght@300;400;600;700;800;900&family=Share+Tech+Mono&family=Teko:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{
+  --bg:#06101e;--panel:#090f1d;--card:#0d1929;--card2:#111f33;--border:#1a3050;
+  --amber:#f59e0b;--amberD:#d97706;--red:#ef4444;--redD:#dc2626;
+  --green:#10b981;--blue:#3b82f6;--sky:#38bdf8;--skyD:#0ea5e9;
+  --orange:#f97316;--purple:#a855f7;--cyan:#06b6d4;--pink:#ec4899;
+  --text:#f0f6ff;--muted:#4d6b8a;--muted2:#6b8aaa;
+  --gA:rgba(245,158,11,.15);--gR:rgba(239,68,68,.15);--gG:rgba(16,185,129,.15);--gS:rgba(56,189,248,.15);
+  --shadow:0 25px 60px rgba(0,0,0,.9);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{font-family:'Rajdhani',sans-serif;background:var(--bg);color:var(--text);height:100%;overflow:hidden;}
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+/* ═══════════ SPLASH/LOGIN ═══════════ */
+#SPLASH{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;}
+.splash-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(245,158,11,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(245,158,11,.04) 1px,transparent 1px);background-size:40px 40px;animation:gridDrift 20s linear infinite;}
+@keyframes gridDrift{0%{background-position:0 0}100%{background-position:40px 40px}}
+.splash-glow{position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.08) 0%,transparent 70%);pointer-events:none;animation:glowPulse 4s ease-in-out infinite;}
+@keyframes glowPulse{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.15);opacity:1}}
+.particles{position:absolute;inset:0;pointer-events:none;}
+.particle{position:absolute;border-radius:50%;animation:particleFloat linear infinite;opacity:0;}
+@keyframes particleFloat{0%{transform:translateY(105vh) translateX(0);opacity:0}8%{opacity:.8}90%{opacity:.2}100%{transform:translateY(-5vh) translateX(var(--tx));opacity:0}}
+.splash-logo-wrap{position:relative;z-index:2;text-align:center;margin-bottom:30px;}
+.splash-icon{font-size:72px;filter:drop-shadow(0 0 30px rgba(245,158,11,.7));animation:truckBounce 2.5s ease-in-out infinite;}
+@keyframes truckBounce{0%,100%{transform:translateY(0) rotate(-1deg)}25%{transform:translateY(-8px) rotate(0deg)}75%{transform:translateY(4px) rotate(1deg)}}
+.splash-title{font-family:'Barlow Condensed',sans-serif;font-size:52px;font-weight:900;letter-spacing:6px;color:var(--amber);line-height:1;text-shadow:0 0 40px rgba(245,158,11,.4);}
+.splash-title span{color:#fff;}
+.splash-subtitle{font-family:'Teko',sans-serif;font-size:14px;letter-spacing:5px;color:var(--muted2);margin-top:4px;}
+.splash-tagline{font-size:11px;color:var(--muted);letter-spacing:2px;margin-top:2px;font-family:'Share Tech Mono',monospace;}
+.login-box{position:relative;z-index:2;background:rgba(9,15,29,.97);border:1px solid rgba(245,158,11,.2);border-radius:18px;padding:28px 32px;width:420px;max-width:95vw;box-shadow:var(--shadow),0 0 0 1px rgba(245,158,11,.05),inset 0 1px 0 rgba(255,255,255,.04);animation:slideUp .6s cubic-bezier(.34,1.5,.64,1);}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:rgba(26,48,80,.4);border-radius:10px;padding:3px;margin-bottom:18px;}
+.auth-tab{padding:9px;text-align:center;border-radius:8px;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;letter-spacing:1.5px;transition:all .25s;color:var(--muted2);}
+.auth-tab.active{background:linear-gradient(135deg,var(--amber),var(--amberD));color:#000;box-shadow:0 3px 14px rgba(245,158,11,.3);}
+.form-group{margin-bottom:13px;position:relative;}
+.form-label{display:block;font-size:10px;color:var(--muted2);letter-spacing:2px;margin-bottom:5px;font-family:'Share Tech Mono',monospace;}
+.form-input{width:100%;background:rgba(26,48,80,.3);border:1.5px solid var(--border);border-radius:9px;padding:11px 14px 11px 40px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:500;outline:none;transition:all .22s;}
+.form-input:focus{border-color:var(--amber);background:rgba(26,48,80,.6);box-shadow:0 0 0 3px rgba(245,158,11,.1);}
+.form-input.no-icon{padding-left:14px;}
+.form-icon{position:absolute;left:13px;top:33px;font-size:15px;pointer-events:none;}
+.form-input.err{border-color:var(--red);animation:shake .3s;}
+@keyframes shake{0%,100%{transform:translateX(0)}30%{transform:translateX(-6px)}70%{transform:translateX(6px)}}
+.err-msg{font-size:10px;color:var(--red);margin-top:3px;font-family:'Share Tech Mono',monospace;display:none;}
+.show-err .err-msg{display:block;}
+.show-err .form-input{border-color:var(--red);}
+.pw-toggle{position:absolute;right:12px;bottom:11px;cursor:pointer;color:var(--muted);font-size:16px;transition:color .2s;}
+.pw-toggle:hover{color:var(--amber);}
+.alert-box{border-radius:9px;padding:9px 13px;font-size:12px;margin-bottom:12px;display:none;font-family:'Rajdhani',sans-serif;font-weight:600;letter-spacing:.5px;}
+.alert-err{background:var(--gR);border:1px solid rgba(239,68,68,.3);color:var(--red);}
+.alert-ok{background:var(--gG);border:1px solid rgba(16,185,129,.3);color:var(--green);}
+.btn-primary{width:100%;background:linear-gradient(135deg,var(--amber),var(--amberD));color:#000;border:none;padding:13px;border-radius:10px;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:16px;letter-spacing:2.5px;cursor:pointer;transition:all .25s;margin-top:4px;position:relative;overflow:hidden;}
+.btn-primary:hover:not(:disabled){box-shadow:0 8px 28px rgba(245,158,11,.45);transform:translateY(-2px);}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;}
+.btn-demo{width:100%;background:transparent;color:var(--amber);border:1.5px solid rgba(245,158,11,.4);padding:11px;border-radius:9px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;letter-spacing:1.5px;cursor:pointer;transition:all .22s;margin-top:8px;}
+.btn-demo:hover{background:rgba(245,158,11,.08);border-color:var(--amber);}
+.divider{display:flex;align-items:center;gap:10px;margin:12px 0;color:var(--muted);font-size:10px;font-family:'Share Tech Mono',monospace;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(0,0,0,.25);border-top-color:#000;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ═══════════ MAIN APP ═══════════ */
+#APP{display:none;flex-direction:column;height:100vh;}
+.app-header{background:linear-gradient(to right,rgba(9,15,29,.99),rgba(11,18,33,.99));border-bottom:1px solid var(--border);padding:0 14px;height:52px;display:flex;align-items:center;gap:10px;flex-shrink:0;position:relative;z-index:1000;}
+.app-header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,var(--amber),transparent);}
+.app-logo{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;color:var(--amber);letter-spacing:3px;white-space:nowrap;display:flex;align-items:center;gap:6px;}
+.app-logo-badge{font-size:9px;background:var(--amber);color:#000;padding:1px 5px;border-radius:3px;font-weight:900;letter-spacing:1px;vertical-align:middle;}
+.header-search{flex:1;max-width:480px;position:relative;}
+.header-search input{width:100%;background:rgba(26,48,80,.4);border:1.5px solid var(--border);border-radius:8px;padding:7px 12px 7px 36px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:500;outline:none;transition:all .22s;}
+.header-search input:focus{border-color:var(--amber);background:rgba(26,48,80,.7);}
+.header-search input::placeholder{color:var(--muted);}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--muted);}
+.header-actions{display:flex;align-items:center;gap:6px;margin-left:auto;}
+.hbtn{display:flex;align-items:center;gap:5px;background:rgba(26,48,80,.5);border:1px solid var(--border);color:var(--muted2);padding:6px 11px;border-radius:7px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12px;letter-spacing:1px;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.hbtn:hover{border-color:var(--amber);color:var(--amber);background:var(--gA);}
+.hbtn.active{border-color:var(--amber);color:var(--amber);background:var(--gA);}
+.hbtn.danger{border-color:rgba(239,68,68,.4);color:var(--red);}
+.hbtn.danger:hover{border-color:var(--red);background:var(--gR);}
+.user-chip{display:flex;align-items:center;gap:7px;background:rgba(26,48,80,.4);border:1px solid var(--border);border-radius:20px;padding:4px 12px 4px 4px;cursor:pointer;transition:all .2s;}
+.user-chip:hover{border-color:var(--amber);}
+.user-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--amber),var(--amberD));display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:900;color:#000;font-size:13px;}
+.user-name{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:.5px;}
+.live-clock{font-family:'Share Tech Mono',monospace;font-size:12px;padding:5px 10px;background:rgba(26,48,80,.4);border:1px solid var(--border);border-radius:7px;white-space:nowrap;}
+.app-body{display:flex;flex:1;overflow:hidden;}
+
+/* ═══════════ SIDEBAR ═══════════ */
+.sidebar{width:340px;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden;}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px;border-bottom:1px solid var(--border);}
+.stat-cell{background:var(--card);border-radius:7px;padding:6px 4px;text-align:center;border:1px solid var(--border);cursor:pointer;transition:all .2s;position:relative;overflow:hidden;}
+.stat-cell::before{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;border-radius:0 0 7px 7px;}
+.stat-cell.amber::before{background:var(--amber);}
+.stat-cell.red::before{background:var(--red);}
+.stat-cell.green::before{background:var(--green);}
+.stat-cell.sky::before{background:var(--sky);}
+.stat-cell:hover{border-color:var(--amber);transform:translateY(-1px);}
+.stat-val{font-family:'Teko',sans-serif;font-size:20px;font-weight:600;line-height:1;}
+.stat-lbl{font-size:8px;color:var(--muted);letter-spacing:.5px;margin-top:1px;font-weight:600;}
+.sidebar-tabs{display:flex;border-bottom:1px solid var(--border);overflow-x:auto;flex-shrink:0;}
+.sidebar-tabs::-webkit-scrollbar{display:none;}
+.tab-btn{flex:1;min-width:42px;padding:8px 3px;text-align:center;font-size:9px;font-weight:700;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;transition:all .2s;font-family:'Barlow Condensed',sans-serif;letter-spacing:.8px;white-space:nowrap;}
+.tab-btn.active{color:var(--amber);border-bottom-color:var(--amber);}
+.tab-btn:hover:not(.active){color:var(--muted2);border-bottom-color:rgba(245,158,11,.3);}
+.sidebar-body{flex:1;overflow-y:auto;padding:10px;}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
+
+/* Form */
+.field-label{font-size:9px;color:var(--muted2);letter-spacing:2px;margin-bottom:4px;display:block;font-family:'Share Tech Mono',monospace;}
+.field-input{width:100%;background:var(--card);border:1.5px solid var(--border);border-radius:7px;padding:8px 11px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:500;outline:none;transition:all .2s;margin-bottom:8px;}
+.field-input:focus{border-color:var(--amber);background:var(--card2);}
+.field-input::placeholder{color:var(--muted);}
+.field-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%234d6b8a' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:12px;padding-right:28px;}
+.lorry-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:9px;}
+.lorry-card{background:var(--card);border:1.5px solid var(--border);border-radius:8px;padding:8px 6px;cursor:pointer;text-align:center;transition:all .22s;}
+.lorry-card.sel{border-color:var(--amber);background:rgba(245,158,11,.07);box-shadow:0 0 0 1px rgba(245,158,11,.15);}
+.lorry-card:hover:not(.sel){border-color:rgba(245,158,11,.4);}
+.lorry-icon{font-size:22px;}
+.lorry-name{font-size:9px;color:var(--muted2);font-family:'Share Tech Mono',monospace;margin-top:2px;}
+.lorry-card.sel .lorry-name{color:var(--amber);}
+.btn-action{width:100%;background:linear-gradient(135deg,var(--amber),var(--amberD));color:#000;border:none;padding:11px;border-radius:8px;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:15px;letter-spacing:2px;cursor:pointer;transition:all .25s;margin-bottom:5px;}
+.btn-action:hover{box-shadow:0 6px 22px rgba(245,158,11,.4);transform:translateY(-1px);}
+.btn-action.sky{background:linear-gradient(135deg,var(--sky),var(--skyD));color:#fff;}
+.btn-action.ghost{background:transparent;color:var(--amber);border:1.5px solid rgba(245,158,11,.5);}
+.btn-action.ghost:hover{background:var(--gA);}
+.btn-action.red{background:linear-gradient(135deg,var(--red),var(--redD));color:#fff;}
+.info-card{background:var(--card);border-radius:9px;padding:10px;border-left:3px solid var(--border);margin-bottom:7px;transition:all .2s;}
+.info-card.alert-danger{border-left-color:var(--red);}
+.info-card.alert-warn{border-left-color:var(--amber);}
+.info-card.alert-ok{border-left-color:var(--green);}
+.info-card.alert-info{border-left-color:var(--sky);}
+.info-card.alert-purple{border-left-color:var(--purple);}
+.card-head{display:flex;align-items:center;gap:6px;margin-bottom:3px;}
+.card-title{font-weight:700;font-size:12px;font-family:'Barlow Condensed',sans-serif;letter-spacing:.5px;}
+.card-body{font-size:11px;color:var(--muted2);line-height:1.5;}
+.card-meta{font-size:10px;color:var(--muted);margin-top:4px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;}
+.badge{padding:2px 6px;border-radius:4px;font-size:9px;font-weight:700;font-family:'Share Tech Mono',monospace;}
+.badge-amber{background:var(--gA);color:var(--amber);}
+.badge-red{background:var(--gR);color:var(--red);}
+.badge-green{background:var(--gG);color:var(--green);}
+.badge-sky{background:var(--gS);color:var(--sky);}
+.badge-purple{background:rgba(168,85,247,.15);color:var(--purple);}
+.badge-orange{background:rgba(249,115,22,.15);color:var(--orange);}
+.food-card{background:var(--card);border:1.5px solid var(--border);border-radius:9px;padding:10px;margin-bottom:7px;cursor:pointer;transition:all .22s;}
+.food-card:hover{border-color:var(--orange);transform:translateX(2px);box-shadow:2px 0 14px rgba(249,115,22,.15);}
+.food-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;}
+.food-name{font-weight:700;font-size:12px;font-family:'Barlow Condensed',sans-serif;letter-spacing:.5px;}
+.food-rating{font-size:11px;color:var(--amber);}
+.food-tags{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px;}
+.food-desc{font-size:11px;color:var(--muted2);line-height:1.4;margin-bottom:5px;}
+.food-info{font-size:10px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;}
+.park-card{background:var(--card);border:1.5px solid var(--border);border-radius:9px;padding:10px;margin-bottom:7px;cursor:pointer;transition:all .22s;}
+.park-card:hover{border-color:var(--green);}
+.park-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.park-name{font-weight:700;font-size:12px;font-family:'Barlow Condensed',sans-serif;}
+.avail-bar{height:5px;background:rgba(26,48,80,.6);border-radius:3px;margin:5px 0;overflow:hidden;}
+.avail-fill{height:100%;border-radius:3px;transition:width .6s cubic-bezier(.34,1.2,.64,1);}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(26,48,80,.5);}
+.toggle-label{font-size:12px;display:flex;align-items:center;gap:7px;font-weight:500;}
+.toggle-switch{position:relative;width:40px;height:22px;flex-shrink:0;}
+.toggle-switch input{opacity:0;width:0;height:0;position:absolute;}
+.toggle-track{position:absolute;inset:0;background:rgba(26,48,80,.8);border:1.5px solid var(--border);border-radius:11px;cursor:pointer;transition:.3s;}
+.toggle-track::before{content:'';position:absolute;width:16px;height:16px;left:2px;top:2px;background:var(--muted);border-radius:50%;transition:.3s;}
+.toggle-switch input:checked+.toggle-track{background:rgba(245,158,11,.18);border-color:var(--amber);}
+.toggle-switch input:checked+.toggle-track::before{transform:translateX(18px);background:var(--amber);}
+.route-result{background:var(--card);border-radius:9px;padding:11px;margin-bottom:8px;border:1px solid var(--border);position:relative;overflow:hidden;}
+.route-result::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(to right,var(--sky),var(--amber));}
+.route-title{font-family:'Teko',sans-serif;font-size:22px;font-weight:600;color:var(--amber);margin-bottom:7px;letter-spacing:.5px;}
+.route-row{font-size:11px;color:var(--muted2);padding:4px 0;border-bottom:1px solid rgba(26,48,80,.4);display:flex;gap:8px;align-items:flex-start;}
+.route-row:last-child{border:none;}
+.route-row-icon{flex-shrink:0;width:16px;text-align:center;}
+.nav-header{background:linear-gradient(135deg,rgba(56,189,248,.15),rgba(245,158,11,.07));border:1.5px solid var(--sky);border-radius:10px;padding:11px;margin-bottom:10px;}
+.nav-arrow-large{font-size:28px;}
+.nav-instruction{font-family:'Teko',sans-serif;font-size:22px;font-weight:600;color:var(--sky);line-height:1.2;}
+.nav-street{font-size:12px;color:var(--muted2);margin-top:3px;}
+.nav-eta-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:9px;}
+.nav-eta-item{text-align:center;}
+.nav-eta-val{font-family:'Teko',sans-serif;font-size:22px;font-weight:600;}
+.nav-eta-lbl{font-size:9px;color:var(--muted);letter-spacing:.8px;font-family:'Share Tech Mono',monospace;}
+.step-list{display:flex;flex-direction:column;gap:3px;margin-bottom:9px;}
+.step-item{display:flex;gap:8px;padding:7px;border-radius:8px;background:var(--card);border:1px solid var(--border);transition:all .2s;}
+.step-item.current{border-color:var(--sky);background:rgba(56,189,248,.07);box-shadow:0 0 14px rgba(56,189,248,.1);}
+.step-item.done{opacity:.38;}
+.step-num{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;background:var(--border);}
+.step-item.current .step-num{background:var(--sky);color:#fff;}
+.step-text{font-size:11px;font-weight:600;line-height:1.35;}
+.step-meta{font-size:10px;color:var(--muted);margin-top:1px;font-family:'Share Tech Mono',monospace;}
+.analysis-section{margin-bottom:12px;}
+.analysis-title{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:900;color:var(--muted2);letter-spacing:2px;text-transform:uppercase;margin-bottom:7px;padding-bottom:4px;border-bottom:1px solid var(--border);}
+.mini-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;}
+.mini-stat{background:var(--card);border-radius:8px;padding:9px;border:1px solid var(--border);text-align:center;}
+.mini-stat-val{font-family:'Teko',sans-serif;font-size:26px;font-weight:600;}
+.mini-stat-lbl{font-size:9px;color:var(--muted);font-family:'Share Tech Mono',monospace;margin-top:1px;}
+.bar-chart-row{display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:10px;}
+.bar-chart-label{width:72px;color:var(--muted2);font-weight:600;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bar-chart-track{flex:1;height:7px;background:rgba(26,48,80,.6);border-radius:4px;overflow:hidden;}
+.bar-chart-fill{height:100%;border-radius:4px;transition:width .7s cubic-bezier(.34,1.2,.64,1);}
+.bar-chart-val{width:42px;text-align:right;font-weight:700;font-family:'Share Tech Mono',monospace;font-size:9px;}
+.weather-card{background:var(--card);border-radius:9px;padding:10px;border:1px solid var(--border);margin-bottom:8px;}
+.weather-main{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.weather-icon-big{font-size:42px;filter:drop-shadow(0 0 12px rgba(245,158,11,.3));}
+.weather-temp{font-family:'Teko',sans-serif;font-size:42px;font-weight:600;line-height:1;}
+.weather-desc{font-size:12px;color:var(--muted2);}
+.weather-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.weather-item{text-align:center;padding:6px;background:rgba(26,48,80,.3);border-radius:6px;}
+.weather-item-val{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;}
+.weather-item-lbl{font-size:8px;color:var(--muted);letter-spacing:.5px;}
+.logbook-entry{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:10px;margin-bottom:7px;}
+.log-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.log-date{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);}
+.log-detail{font-size:11px;color:var(--muted2);line-height:1.5;}
+.log-stats{display:flex;gap:12px;margin-top:6px;font-size:10px;color:var(--muted);}
+.fleet-card{background:var(--card);border:1.5px solid var(--border);border-radius:9px;padding:10px;margin-bottom:7px;cursor:pointer;transition:all .22s;}
+.fleet-card:hover{border-color:var(--sky);}
+.fleet-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.fleet-num{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:900;letter-spacing:.5px;}
+.fleet-status{font-size:9px;padding:2px 7px;border-radius:12px;font-weight:700;font-family:'Share Tech Mono',monospace;}
+.fleet-status.moving{background:var(--gG);color:var(--green);}
+.fleet-status.stopped{background:rgba(249,115,22,.15);color:var(--orange);}
+.fleet-status.idle{background:var(--gA);color:var(--amber);}
+.fleet-info{font-size:10px;color:var(--muted2);display:grid;grid-template-columns:1fr 1fr;gap:3px;}
+
+/* ═══════════ MAP AREA ═══════════ */
+.map-area{flex:1;position:relative;overflow:hidden;}
+#leaflet-map{position:absolute;inset:0;width:100%;height:100%;}
+
+/* ── ROUTE LOADING INDICATOR ── */
+.route-loading{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2000;background:rgba(9,15,29,.96);border:1.5px solid var(--sky);border-radius:14px;padding:18px 28px;text-align:center;display:none;box-shadow:0 20px 60px rgba(0,0,0,.9);}
+.route-loading.show{display:block;}
+.route-loading-spinner{width:40px;height:40px;border:3px solid rgba(56,189,248,.2);border-top-color:var(--sky);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 10px;}
+.route-loading-text{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;color:var(--sky);letter-spacing:1px;}
+.route-loading-sub{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted2);margin-top:4px;}
+
+/* ── NAV HUD ── */
+.nav-hud{position:absolute;top:0;left:0;right:0;z-index:900;pointer-events:none;display:none;}
+.nav-hud.visible{display:block;pointer-events:auto;}
+.nav-hud-bg{background:linear-gradient(to bottom,rgba(6,10,20,.98) 0%,rgba(6,10,20,.94) 80%,transparent 100%);padding:14px 18px 26px;}
+.hud-row1{display:flex;align-items:center;gap:14px;}
+.hud-arrow{width:62px;height:62px;border-radius:14px;background:linear-gradient(135deg,var(--sky),var(--skyD));display:flex;align-items:center;justify-content:center;font-size:34px;flex-shrink:0;box-shadow:0 4px 20px rgba(56,189,248,.5),0 0 0 1px rgba(56,189,248,.3);}
+.hud-info{flex:1;}
+.hud-dist{font-family:'Teko',sans-serif;font-size:44px;font-weight:600;color:#fff;line-height:1;}
+.hud-unit{font-family:'Barlow Condensed',sans-serif;font-size:18px;color:var(--muted2);font-weight:400;}
+.hud-street{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;color:var(--sky);margin-top:2px;}
+.hud-next{font-size:12px;color:var(--muted2);margin-top:3px;font-family:'Rajdhani',sans-serif;}
+.hud-row2{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:13px;padding:10px 14px;background:rgba(9,15,29,.9);border-radius:12px;border:1px solid var(--border);}
+.hud-stat{text-align:center;}
+.hud-stat-val{font-family:'Teko',sans-serif;font-size:24px;font-weight:600;}
+.hud-stat-lbl{font-size:9px;color:var(--muted);font-family:'Share Tech Mono',monospace;letter-spacing:.5px;}
+
+/* ── MAP CONTROLS ── */
+.map-controls{position:absolute;top:12px;right:12px;z-index:800;display:flex;flex-direction:column;gap:5px;}
+.map-btn{width:38px;height:38px;background:rgba(9,15,29,.92);border:1px solid var(--border);border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:all .22s;box-shadow:0 3px 10px rgba(0,0,0,.7);}
+.map-btn:hover,.map-btn.on{border-color:var(--amber);color:var(--amber);background:var(--gA);}
+
+/* ── LAYER PILLS ── */
+.layer-pills{position:absolute;top:12px;left:12px;z-index:800;display:flex;gap:4px;flex-wrap:wrap;max-width:290px;}
+.layer-pill{background:rgba(9,15,29,.9);border:1px solid var(--border);color:var(--muted);padding:4px 9px;border-radius:12px;font-size:9px;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:.8px;cursor:pointer;transition:all .2s;}
+.layer-pill.on{background:var(--gA);border-color:var(--amber);color:var(--amber);}
+
+/* ── TRAFFIC HUD ── */
+.traffic-hud{position:absolute;bottom:42px;left:50%;transform:translateX(-50%);z-index:800;background:rgba(9,15,29,.95);border:1px solid var(--border);border-radius:12px;padding:8px 16px 10px;display:none;min-width:360px;backdrop-filter:blur(6px);}
+.traffic-hud.show{display:block;}
+.traffic-hud-title{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:900;color:var(--amber);letter-spacing:2px;margin-bottom:7px;}
+.traf-bar-row{display:flex;gap:6px;align-items:flex-end;justify-content:center;}
+.traf-bar-col{display:flex;flex-direction:column;align-items:center;gap:3px;width:38px;}
+.traf-bar-outer{width:100%;height:46px;background:rgba(26,48,80,.5);border-radius:5px;overflow:hidden;display:flex;align-items:flex-end;}
+.traf-bar-inner{width:100%;border-radius:5px;min-height:4px;}
+.traf-bar-city{font-size:8px;color:var(--muted);font-family:'Share Tech Mono',monospace;text-align:center;}
+.traf-bar-spd{font-size:10px;font-weight:700;font-family:'Barlow Condensed',sans-serif;text-align:center;}
+
+/* ── LEGEND ── */
+.map-legend{position:absolute;bottom:42px;left:12px;z-index:800;background:rgba(9,15,29,.9);border:1px solid var(--border);border-radius:10px;padding:9px 13px;}
+.legend-title{font-size:8px;color:var(--muted);letter-spacing:1.5px;font-family:'Share Tech Mono',monospace;margin-bottom:6px;}
+.legend-item{display:flex;align-items:center;gap:6px;margin-bottom:3px;font-size:9px;color:var(--muted2);}
+.legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.legend-line{border-radius:2px;width:18px;height:3px;}
+
+/* ── SOS BUTTON ── */
+.sos-btn{position:absolute;bottom:42px;right:12px;z-index:800;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;border:none;padding:12px 17px;border-radius:12px;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:19px;letter-spacing:2px;cursor:pointer;display:flex;align-items:center;gap:7px;box-shadow:0 0 0 3px rgba(220,38,38,.25),0 6px 24px rgba(220,38,38,.6);animation:sosPulse 2.4s ease-in-out infinite;}
+@keyframes sosPulse{0%,100%{box-shadow:0 0 0 3px rgba(220,38,38,.25),0 6px 24px rgba(220,38,38,.6)}50%{box-shadow:0 0 0 10px rgba(220,38,38,.05),0 8px 32px rgba(220,38,38,.8)}}
+
+/* ── WEATHER WIDGET ── */
+.weather-widget{position:absolute;bottom:42px;right:130px;z-index:800;background:rgba(9,15,29,.9);border:1px solid var(--border);border-radius:10px;padding:8px 12px;display:flex;align-items:center;gap:8px;cursor:pointer;transition:all .2s;}
+.weather-widget:hover{border-color:var(--sky);}
+.weather-widget-icon{font-size:24px;}
+.weather-widget-temp{font-size:22px;font-weight:700;font-family:'Barlow Condensed',sans-serif;}
+.weather-widget-cond{font-size:10px;color:var(--muted);letter-spacing:.5px;}
+
+/* ═══════════ STATUS BAR ═══════════ */
+.status-bar{background:rgba(9,15,29,.99);border-top:1px solid var(--border);padding:3px 14px;display:flex;gap:16px;font-size:10px;color:var(--muted);flex-shrink:0;overflow-x:auto;white-space:nowrap;align-items:center;height:28px;}
+.status-item{display:flex;align-items:center;gap:4px;font-family:'Share Tech Mono',monospace;}
+.status-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.blink{animation:blink 1.5s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.1}}
+
+/* ═══════════ MODALS ═══════════ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9500;display:none;align-items:center;justify-content:center;padding:16px;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:24px;max-width:560px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:var(--shadow);animation:slideUp .3s ease;}
+.modal-box.modal-sos{border-color:rgba(220,38,38,.4);}
+.modal-box.modal-amber{border-color:rgba(245,158,11,.3);}
+.modal-box.modal-green{border-color:rgba(16,185,129,.3);}
+.modal-box.modal-sky{border-color:rgba(56,189,248,.3);}
+.modal-box.modal-purple{border-color:rgba(168,85,247,.3);}
+.modal-title{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;letter-spacing:1px;margin-bottom:4px;}
+.modal-sub{font-size:12px;color:var(--muted2);margin-bottom:16px;font-family:'Rajdhani',sans-serif;}
+.modal-close{width:100%;background:transparent;color:var(--muted);border:1px solid var(--border);padding:10px;border-radius:9px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:all .2s;margin-top:12px;letter-spacing:1px;}
+.modal-close:hover{border-color:var(--amber);color:var(--amber);}
+.sos-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.sos-opt{background:var(--card);border:1.5px solid var(--border);border-radius:10px;padding:13px;text-align:center;cursor:pointer;transition:all .22s;}
+.sos-opt:hover{border-color:var(--red);background:var(--gR);transform:scale(1.02);}
+.sos-opt-icon{font-size:30px;margin-bottom:5px;}
+.sos-opt-name{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:.5px;}
+.sos-opt-desc{font-size:10px;color:var(--muted);margin-top:2px;}
+.sos-success{background:var(--gG);border:1px solid rgba(16,185,129,.4);border-radius:9px;padding:11px;font-size:12px;color:var(--green);text-align:center;display:none;margin-bottom:12px;font-weight:600;}
+.emergency-numbers{background:rgba(26,48,80,.3);border-radius:9px;padding:10px;margin-bottom:12px;}
+.emg-title{font-size:10px;color:var(--muted);letter-spacing:1.5px;font-family:'Share Tech Mono',monospace;margin-bottom:7px;}
+.emg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.emg-item{text-align:center;background:var(--card);border-radius:7px;padding:7px;cursor:pointer;transition:all .2s;border:1px solid var(--border);}
+.emg-item:hover{border-color:var(--red);}
+.emg-num{font-family:'Teko',sans-serif;font-size:22px;font-weight:600;color:var(--red);}
+.emg-lbl{font-size:9px;color:var(--muted);}
+.restrict-table{width:100%;border-collapse:collapse;font-size:11px;}
+.restrict-table th{padding:8px;text-align:left;background:var(--card);color:var(--muted2);font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:.5px;border-bottom:1px solid var(--border);}
+.restrict-table td{padding:8px;border-bottom:1px solid rgba(26,48,80,.4);}
+.restrict-table tr:hover td{background:rgba(26,48,80,.3);}
+.fuel-calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.fuel-output{background:var(--gA);border:1px solid rgba(245,158,11,.3);border-radius:9px;padding:12px;text-align:center;margin-top:10px;}
+.fuel-output-val{font-family:'Teko',sans-serif;font-size:36px;font-weight:600;color:var(--amber);}
+.fuel-output-lbl{font-size:11px;color:var(--muted2);}
+.suggest-drop{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--card);border:1.5px solid var(--border);border-radius:9px;z-index:400;max-height:200px;overflow-y:auto;display:none;box-shadow:0 12px 32px rgba(0,0,0,.7);}
+.suggest-item{padding:9px 13px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:8px;transition:background .15s;font-weight:500;}
+.suggest-item:hover{background:var(--border);}
+
+@media(max-width:780px){
+  .sidebar{width:100%;max-height:44vh;position:absolute;bottom:0;left:0;right:0;z-index:700;border-right:none;border-top:1px solid var(--border);}
+  .user-name,.live-clock,.hbtn:not(.danger){display:none;}
+  .layer-pills{top:8px;max-width:220px;}
+  .traffic-hud{min-width:92vw;}
+}
+
+/* Leaflet overrides */
+.leaflet-popup-content-wrapper{background:#0d1929!important;border:1px solid #1a3050!important;border-radius:10px!important;box-shadow:0 15px 40px rgba(0,0,0,.9)!important;}
+.leaflet-popup-tip{background:#0d1929!important;}
+.leaflet-popup-content{margin:0!important;padding:0!important;}
+.leaflet-control-zoom,.leaflet-control-attribution{display:none!important;}
+
+/* Animated truck marker */
+.truck-marker-icon{
+  font-size:26px;
+  filter:drop-shadow(0 0 8px rgba(56,189,248,.9)) drop-shadow(0 2px 4px rgba(0,0,0,.8));
+  animation:truckPulse 1.5s ease-in-out infinite;
+  display:block;
+  transform-origin:center;
+}
+@keyframes truckPulse{0%,100%{filter:drop-shadow(0 0 8px rgba(56,189,248,.9)) drop-shadow(0 2px 4px rgba(0,0,0,.8))}50%{filter:drop-shadow(0 0 16px rgba(56,189,248,1)) drop-shadow(0 2px 4px rgba(0,0,0,.8))}}
+
+/* Route progress pill on map */
+.route-progress-bar{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:850;background:rgba(9,15,29,.95);border:1px solid var(--sky);border-radius:20px;padding:5px 16px;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--sky);display:none;white-space:nowrap;box-shadow:0 4px 16px rgba(56,189,248,.3);}
+.route-progress-bar.show{display:block;}
+</style>
+</head>
+<body>
+
+<!-- ════════════ SPLASH / LOGIN ════════════ -->
+<div id="SPLASH">
+  <div class="splash-grid"></div>
+  <div class="splash-glow"></div>
+  <div class="particles" id="particles"></div>
+  <div class="splash-logo-wrap">
+    <div class="splash-icon">🚛</div>
+    <div class="splash-title">Lorry<span>Nav</span> <span style="font-size:28px;color:var(--sky);font-weight:300">PRO</span></div>
+    <div class="splash-subtitle">INDIA'S ADVANCED FLEET NAVIGATOR</div>
+    <div class="splash-tagline">// REAL ROAD ROUTING · GPS NAVIGATION · FLEET MANAGEMENT · SOS //</div>
+  </div>
+  <div class="login-box">
+    <div id="alertBox" class="alert-box"></div>
+    <div class="auth-tabs" id="authTabs">
+      <div class="auth-tab active" onclick="switchTab('login')">LOGIN</div>
+      <div class="auth-tab" onclick="switchTab('register')">REGISTER</div>
+    </div>
+    <div id="loginForm">
+      <div class="form-group" id="fg-lmob">
+        <label class="form-label">MOBILE / USERNAME</label>
+        <span class="form-icon">📱</span>
+        <input class="form-input" type="text" id="l-mob" placeholder="Enter mobile or username">
+        <div class="err-msg">Required field</div>
+      </div>
+      <div class="form-group" id="fg-lpw">
+        <label class="form-label">PASSWORD</label>
+        <span class="form-icon">🔒</span>
+        <input class="form-input" type="password" id="l-pw" placeholder="Your password">
+        <span class="pw-toggle" onclick="togglePw('l-pw',this)">👁</span>
+        <div class="err-msg">Min 6 characters</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">VEHICLE TYPE</label>
+        <select class="form-input no-icon field-select" id="l-veh">
+          <option value="">Select vehicle (optional)</option>
+          <option>LCV</option><option>MCV</option><option selected>HCV</option>
+          <option>Trailer</option><option>Tanker</option><option>Container</option>
+        </select>
+      </div>
+      <button class="btn-primary" id="loginBtn" onclick="doLogin()">LOGIN TO LORRYNAV PRO</button>
+      <div class="divider">QUICK ACCESS</div>
+      <button class="btn-demo" onclick="demoLogin()">🚛 DEMO — INSTANT ACCESS</button>
+    </div>
+    <div id="registerForm" style="display:none">
+      <div class="form-group" id="fg-rname">
+        <label class="form-label">FULL NAME</label>
+        <span class="form-icon">👤</span>
+        <input class="form-input" type="text" id="r-name" placeholder="Your full name">
+        <div class="err-msg">Name required</div>
+      </div>
+      <div class="form-group" id="fg-rmob">
+        <label class="form-label">MOBILE NUMBER</label>
+        <span class="form-icon">📱</span>
+        <input class="form-input" type="tel" id="r-mob" placeholder="10-digit mobile">
+        <div class="err-msg">Valid 10-digit number</div>
+      </div>
+      <div class="form-group" id="fg-rpw">
+        <label class="form-label">PASSWORD</label>
+        <span class="form-icon">🔒</span>
+        <input class="form-input" type="password" id="r-pw" placeholder="Min 6 characters">
+        <span class="pw-toggle" onclick="togglePw('r-pw',this)">👁</span>
+        <div class="err-msg">Min 6 characters</div>
+      </div>
+      <div class="form-group" id="fg-rveh">
+        <label class="form-label">VEHICLE TYPE</label>
+        <select class="form-input no-icon field-select" id="r-veh">
+          <option value="">Select type</option>
+          <option>LCV</option><option>MCV</option><option>HCV</option>
+          <option>Trailer</option><option>Tanker</option>
+        </select>
+        <div class="err-msg">Select vehicle type</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">FLEET / COMPANY (OPTIONAL)</label>
+        <input class="form-input no-icon" type="text" id="r-fleet" placeholder="Your fleet name">
+      </div>
+      <button class="btn-primary" id="regBtn" onclick="doRegister()">CREATE PRO ACCOUNT</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ MAIN APP ════════════ -->
+<div id="APP" style="display:none;flex-direction:column;height:100vh;">
+  <header class="app-header">
+    <div class="app-logo">🚛 Lorry<span style="color:#fff">Nav</span> <span class="app-logo-badge">PRO</span></div>
+    <div class="header-search" style="position:relative;">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search city, highway, food, parking..." autocomplete="off">
+      <div class="suggest-drop" id="suggestDrop"></div>
+    </div>
+    <div class="header-actions">
+      <div class="hbtn" onclick="openModal('weatherModal')">⛅ <span id="hdrTemp">34°C</span></div>
+      <div class="hbtn" onclick="openModal('fuelCalcModal')">⛽ FUEL</div>
+      <div class="hbtn" onclick="openModal('tollModal')">💰 TOLL</div>
+      <div class="hbtn" onclick="openModal('restrictModal')">⏱ TIMINGS</div>
+      <div class="hbtn" onclick="openGoogleMapsNav()">🗺 GMAPS</div>
+      <div class="hbtn danger" onclick="openModal('sosModal')">🆘 SOS</div>
+      <div class="user-chip" onclick="openModal('profileModal')">
+        <div class="user-avatar" id="userAvatar">D</div>
+        <div class="user-name" id="userName">Driver</div>
+      </div>
+      <div class="live-clock" id="liveClock">00:00:00</div>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div>
+        <div class="stats-row">
+          <div class="stat-cell amber" onclick="setTab('food')"><div class="stat-val" style="color:var(--orange)">54</div><div class="stat-lbl">FOOD</div></div>
+          <div class="stat-cell red" onclick="setTab('alerts')"><div class="stat-val" style="color:var(--red)" id="alertCount">12</div><div class="stat-lbl">ALERTS</div></div>
+          <div class="stat-cell green" onclick="setTab('parking')"><div class="stat-val" style="color:var(--green)" id="parkingFree">—</div><div class="stat-lbl">PARK FREE</div></div>
+          <div class="stat-cell sky" onclick="openModal('trafficModal')"><div class="stat-val" style="color:var(--sky)">8.1</div><div class="stat-lbl">TRAFFIC</div></div>
+        </div>
+        <div class="sidebar-tabs">
+          <div class="tab-btn active" onclick="setTab('route')">🗺 ROUTE</div>
+          <div class="tab-btn" onclick="setTab('navigate')">🧭 NAV</div>
+          <div class="tab-btn" onclick="setTab('food')">🍽 FOOD</div>
+          <div class="tab-btn" onclick="setTab('parking')">🅿 PARK</div>
+          <div class="tab-btn" onclick="setTab('alerts')">⚠ ALERTS</div>
+          <div class="tab-btn" onclick="setTab('service')">🔧 SVC</div>
+          <div class="tab-btn" onclick="setTab('layers')">🗂 LAYERS</div>
+          <div class="tab-btn" onclick="setTab('fleet')">🚛 FLEET</div>
+          <div class="tab-btn" onclick="setTab('weather')">⛅ WTHR</div>
+          <div class="tab-btn" onclick="setTab('logbook')">📋 LOG</div>
+          <div class="tab-btn" onclick="setTab('analysis')">📊 DATA</div>
+        </div>
+      </div>
+      <div class="sidebar-body">
+
+        <!-- ROUTE TAB -->
+        <div class="tab-pane active" id="tab-route">
+          <label class="field-label">FROM LOCATION</label>
+          <input class="field-input" type="text" id="fromInput" placeholder="e.g. Delhi, Mumbai..." list="cityList">
+          <label class="field-label">TO DESTINATION</label>
+          <input class="field-input" type="text" id="toInput" placeholder="e.g. Chennai, Pune..." list="cityList">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+            <div><label class="field-label">DEPARTURE</label><input class="field-input" type="time" id="depTime" value="06:00"></div>
+            <div><label class="field-label">DATE</label><input class="field-input" type="date" id="depDate"></div>
+          </div>
+          <label class="field-label">CARGO TYPE</label>
+          <select class="field-input field-select" id="cargoType">
+            <option>General Goods</option><option>Hazardous Materials</option>
+            <option>Oversized Load</option><option>Refrigerated</option>
+            <option>Livestock</option><option>Liquid Tanker</option>
+            <option>Container</option><option>Construction Material</option>
+          </select>
+          <label class="field-label">LORRY TYPE</label>
+          <div class="lorry-grid">
+            <div class="lorry-card sel" onclick="pickLorry(this,'LCV')"><div class="lorry-icon">🚐</div><div class="lorry-name">LCV &lt;7.5T</div></div>
+            <div class="lorry-card" onclick="pickLorry(this,'MCV')"><div class="lorry-icon">🚛</div><div class="lorry-name">MCV 7.5–12T</div></div>
+            <div class="lorry-card" onclick="pickLorry(this,'HCV')"><div class="lorry-icon">🚚</div><div class="lorry-name">HCV 12–20T</div></div>
+            <div class="lorry-card" onclick="pickLorry(this,'TRAILER')"><div class="lorry-icon">🚜</div><div class="lorry-name">TRAILER &gt;20T</div></div>
+          </div>
+          <label class="field-label">ROUTE PREFERENCE</label>
+          <select class="field-input field-select" id="routePref">
+            <option value="driving">Fastest Route</option>
+            <option value="driving-hgv">Heavy Vehicle Route</option>
+          </select>
+          <button class="btn-action" onclick="planRoute()">📍 PLAN ROUTE + NAVIGATE</button>
+          <button class="btn-action ghost" onclick="openGoogleMapsNav()">🗺 OPEN IN GOOGLE MAPS</button>
+          <div id="routeResult"></div>
+        </div>
+
+        <!-- NAVIGATE TAB -->
+        <div class="tab-pane" id="tab-navigate">
+          <div id="navContent">
+            <div style="text-align:center;padding:28px 10px;color:var(--muted);">
+              <div style="font-size:54px;margin-bottom:12px;filter:grayscale(1) opacity(.4)">🧭</div>
+              <div style="font-size:14px;font-weight:700;color:var(--muted2);">No active navigation</div>
+              <div style="font-size:11px;margin-top:8px;line-height:1.7;">Plan a route from <b style="color:var(--amber)">🗺 ROUTE</b> tab<br>then tap <b style="color:var(--sky)">PLAN ROUTE + NAVIGATE</b></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FOOD TAB -->
+        <div class="tab-pane" id="tab-food">
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px;">
+            <span class="badge badge-amber" style="cursor:pointer;padding:4px 9px" onclick="setFoodFilter('all')">ALL 54</span>
+            <span class="badge badge-orange" style="cursor:pointer;padding:4px 9px" onclick="setFoodFilter('dhaba')">🍽 DHABA</span>
+            <span class="badge badge-green" style="cursor:pointer;padding:4px 9px" onclick="setFoodFilter('veg')">🥗 VEG</span>
+            <span class="badge badge-red" style="cursor:pointer;padding:4px 9px" onclick="setFoodFilter('nonveg')">🍗 NON-VEG</span>
+            <span class="badge badge-sky" style="cursor:pointer;padding:4px 9px" onclick="setFoodFilter('chai')">☕ CHAI</span>
+            <span class="badge badge-purple" style="cursor:pointer;padding:4px 9px" onclick="setFoodFilter('open24')">🌙 24/7</span>
+          </div>
+          <input class="field-input" id="foodSearch" type="text" placeholder="Search food, city, highway..." oninput="renderFood()">
+          <div id="foodList"></div>
+        </div>
+
+        <!-- PARKING TAB -->
+        <div class="tab-pane" id="tab-parking">
+          <div style="background:var(--card);border-radius:9px;padding:10px;margin-bottom:9px;border:1px solid var(--border);">
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:900;color:var(--green);letter-spacing:1px;margin-bottom:6px;">🅿 PARKING NETWORK</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;text-align:center;font-size:10px;">
+              <div><div style="font-family:'Teko',sans-serif;font-size:24px;color:var(--green)" id="pkFreeTotal">1,827</div><div style="color:var(--muted)">FREE</div></div>
+              <div><div style="font-family:'Teko',sans-serif;font-size:24px;color:var(--red)">2,273</div><div style="color:var(--muted)">OCCUPIED</div></div>
+              <div><div style="font-family:'Teko',sans-serif;font-size:24px;color:var(--amber)">9</div><div style="color:var(--muted)">TERMINALS</div></div>
+            </div>
+          </div>
+          <input class="field-input" id="parkSearch" type="text" placeholder="Search terminal, city..." oninput="renderParking()">
+          <div id="parkList"></div>
+        </div>
+
+        <!-- ALERTS TAB -->
+        <div class="tab-pane" id="tab-alerts">
+          <div style="display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap;">
+            <span class="badge badge-red" style="cursor:pointer;padding:4px 9px" onclick="setAlertFilter('all')">ALL</span>
+            <span class="badge badge-red" style="cursor:pointer;padding:4px 9px" onclick="setAlertFilter('danger')">☠ DANGER</span>
+            <span class="badge badge-amber" style="cursor:pointer;padding:4px 9px" onclick="setAlertFilter('traffic')">🚦 TRAFFIC</span>
+            <span class="badge badge-orange" style="cursor:pointer;padding:4px 9px" onclick="setAlertFilter('restrict')">⛔ RESTRICT</span>
+            <span class="badge badge-sky" style="cursor:pointer;padding:4px 9px" onclick="setAlertFilter('info')">ℹ INFO</span>
+          </div>
+          <div id="alertList"></div>
+        </div>
+
+        <!-- SERVICE TAB -->
+        <div class="tab-pane" id="tab-service">
+          <div style="display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap;">
+            <span class="badge badge-purple" style="cursor:pointer;padding:4px 9px" onclick="setSvcFilter('all')">ALL</span>
+            <span class="badge badge-purple" style="cursor:pointer;padding:4px 9px" onclick="setSvcFilter('repair')">🔧 REPAIR</span>
+            <span class="badge badge-purple" style="cursor:pointer;padding:4px 9px" onclick="setSvcFilter('tyre')">⚙ TYRE</span>
+            <span class="badge badge-purple" style="cursor:pointer;padding:4px 9px" onclick="setSvcFilter('fuel')">⛽ FUEL</span>
+          </div>
+          <input class="field-input" id="svcSearch" type="text" placeholder="Search service, city..." oninput="renderService()">
+          <div id="serviceList"></div>
+        </div>
+
+        <!-- LAYERS TAB -->
+        <div class="tab-pane" id="tab-layers">
+          <div class="toggle-row"><div class="toggle-label">🚦 Live Traffic</div><label class="toggle-switch"><input type="checkbox" id="tgl-traffic" onchange="toggleLayer('traffic',this.checked)"><span class="toggle-track"></span></label></div>
+          <div class="toggle-row"><div class="toggle-label">⛔ Restriction Zones</div><label class="toggle-switch"><input type="checkbox" id="tgl-restrict" checked onchange="toggleLayer('restrict',this.checked)"><span class="toggle-track"></span></label></div>
+          <div class="toggle-row"><div class="toggle-label">🅿 Lorry Parking</div><label class="toggle-switch"><input type="checkbox" id="tgl-parking" checked onchange="toggleLayer('parking',this.checked)"><span class="toggle-track"></span></label></div>
+          <div class="toggle-row"><div class="toggle-label">🍽 Food / Dhabas</div><label class="toggle-switch"><input type="checkbox" id="tgl-food" checked onchange="toggleLayer('food',this.checked)"><span class="toggle-track"></span></label></div>
+          <div class="toggle-row"><div class="toggle-label">🔧 Service Centers</div><label class="toggle-switch"><input type="checkbox" id="tgl-service" onchange="toggleLayer('service',this.checked)"><span class="toggle-track"></span></label></div>
+          <div class="toggle-row"><div class="toggle-label">☠ Dangerous Routes</div><label class="toggle-switch"><input type="checkbox" id="tgl-danger" onchange="toggleLayer('danger',this.checked)"><span class="toggle-track"></span></label></div>
+          <div class="toggle-row"><div class="toggle-label">⚖ Weigh Bridges</div><label class="toggle-switch"><input type="checkbox" id="tgl-weigh" onchange="toggleLayer('weigh',this.checked)"><span class="toggle-track"></span></label></div>
+          <div class="toggle-row"><div class="toggle-label">⛽ Fuel Stations</div><label class="toggle-switch"><input type="checkbox" id="tgl-fuel" onchange="toggleLayer('fuel',this.checked)"><span class="toggle-track"></span></label></div>
+          <div class="toggle-row"><div class="toggle-label">💰 Toll Plazas</div><label class="toggle-switch"><input type="checkbox" id="tgl-toll" onchange="toggleLayer('toll',this.checked)"><span class="toggle-track"></span></label></div>
+          <div class="toggle-row"><div class="toggle-label">🚔 Police Checkposts</div><label class="toggle-switch"><input type="checkbox" id="tgl-police" onchange="toggleLayer('police',this.checked)"><span class="toggle-track"></span></label></div>
+          <div style="margin-top:13px;border-top:1px solid var(--border);padding-top:11px;">
+            <div class="field-label" style="margin-bottom:7px;">MAP STYLE</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <button class="btn-action" onclick="setMapStyle('street')" id="btnStreet" style="font-size:12px;padding:8px;">🗺 Street</button>
+              <button class="btn-action ghost" onclick="setMapStyle('sat')" id="btnSatL" style="font-size:12px;padding:8px;">🛰 Satellite</button>
+            </div>
+            <div style="margin-top:8px;padding:8px;background:var(--card);border-radius:7px;border:1px solid var(--border);font-size:10px;color:var(--muted2);line-height:1.6;">
+              💡 <b style="color:var(--amber)">Route always shows on real roads</b> in both Street and Satellite modes using live OSRM routing.
+            </div>
+          </div>
+        </div>
+
+        <!-- FLEET TAB -->
+        <div class="tab-pane" id="tab-fleet">
+          <div style="background:var(--card);border-radius:9px;padding:10px;margin-bottom:9px;border:1px solid var(--border);">
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:900;color:var(--sky);letter-spacing:1px;margin-bottom:7px;">🚛 FLEET LIVE TRACKER</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;text-align:center;font-size:10px;">
+              <div><div style="font-family:'Teko',sans-serif;font-size:22px;color:var(--green)">6</div><div style="color:var(--muted)">MOVING</div></div>
+              <div><div style="font-family:'Teko',sans-serif;font-size:22px;color:var(--orange)">2</div><div style="color:var(--muted)">STOPPED</div></div>
+              <div><div style="font-family:'Teko',sans-serif;font-size:22px;color:var(--amber)">2</div><div style="color:var(--muted)">IDLE</div></div>
+            </div>
+          </div>
+          <div id="fleetList"></div>
+        </div>
+
+        <!-- WEATHER TAB -->
+        <div class="tab-pane" id="tab-weather"><div id="weatherContent"></div></div>
+
+        <!-- LOGBOOK TAB -->
+        <div class="tab-pane" id="tab-logbook">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;">
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:900;color:var(--amber);">📋 DRIVER LOGBOOK</div>
+            <button onclick="addLogEntry()" style="background:var(--gA);border:1px solid var(--amber);color:var(--amber);padding:4px 10px;border-radius:6px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:11px;cursor:pointer;letter-spacing:1px;">+ ADD</button>
+          </div>
+          <div id="logbookList"></div>
+        </div>
+
+        <!-- ANALYSIS TAB -->
+        <div class="tab-pane" id="tab-analysis">
+          <div class="analysis-section">
+            <div class="analysis-title">ROUTE SUMMARY</div>
+            <div class="mini-stat-grid">
+              <div class="mini-stat"><div class="mini-stat-val" style="color:var(--green)" id="anSpeed">52<span style="font-size:14px"> km/h</span></div><div class="mini-stat-lbl">AVG SPEED</div></div>
+              <div class="mini-stat"><div class="mini-stat-val" style="color:var(--amber)" id="anTraffic">7.2<span style="font-size:14px">/10</span></div><div class="mini-stat-lbl">TRAFFIC IDX</div></div>
+              <div class="mini-stat"><div class="mini-stat-val" style="color:var(--orange)" id="anToll">₹—</div><div class="mini-stat-lbl">EST. TOLL</div></div>
+              <div class="mini-stat"><div class="mini-stat-val" style="color:var(--purple)" id="anFuel">—<span style="font-size:14px">L</span></div><div class="mini-stat-lbl">EST. FUEL</div></div>
+            </div>
+          </div>
+          <div class="analysis-section">
+            <div class="analysis-title">CITY TRAFFIC STATUS</div>
+            <div id="trafficBars"></div>
+          </div>
+          <div class="analysis-section">
+            <div class="analysis-title">PARKING AVAILABILITY %</div>
+            <div id="parkingBars"></div>
+          </div>
+          <div class="analysis-section">
+            <div class="analysis-title">ALERTS BY CATEGORY</div>
+            <div id="alertBars"></div>
+          </div>
+          <div class="analysis-section">
+            <div class="analysis-title">FOOD SPOTS BY HIGHWAY</div>
+            <div id="foodBars"></div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /sidebar -->
+
+    <!-- MAP AREA -->
+    <div class="map-area">
+      <div id="leaflet-map"></div>
+
+      <!-- Route loading overlay -->
+      <div class="route-loading" id="routeLoading">
+        <div class="route-loading-spinner"></div>
+        <div class="route-loading-text">CALCULATING ROAD ROUTE</div>
+        <div class="route-loading-sub" id="routeLoadingMsg">Fetching real road path via OSRM...</div>
+      </div>
+
+      <!-- Route progress bar -->
+      <div class="route-progress-bar" id="routeProgressBar">📍 Route loaded — Real road path via OSRM</div>
+
+      <!-- Nav HUD -->
+      <div class="nav-hud" id="navHUD">
+        <div class="nav-hud-bg">
+          <div class="hud-row1">
+            <div class="hud-arrow" id="hudArrow">⬆</div>
+            <div class="hud-info">
+              <div class="hud-dist"><span id="hudDist">—</span> <span class="hud-unit" id="hudUnit">km</span></div>
+              <div class="hud-street" id="hudStreet">Calculating route...</div>
+              <div class="hud-next" id="hudNext">Then: —</div>
+            </div>
+          </div>
+          <div class="hud-row2">
+            <div class="hud-stat"><div class="hud-stat-val" style="color:var(--green)" id="hudETA">—</div><div class="hud-stat-lbl">ETA</div></div>
+            <div class="hud-stat"><div class="hud-stat-val" style="color:var(--sky)" id="hudRemKm">—</div><div class="hud-stat-lbl">KM LEFT</div></div>
+            <div class="hud-stat"><div class="hud-stat-val" style="color:var(--amber)" id="hudSpeed">—</div><div class="hud-stat-lbl">KM/H</div></div>
+            <div class="hud-stat"><div class="hud-stat-val" style="color:var(--orange)" id="hudToll">—</div><div class="hud-stat-lbl">₹ TOLL</div></div>
+            <div class="hud-stat"><div class="hud-stat-val" style="color:var(--red)" id="hudAlerts">12</div><div class="hud-stat-lbl">ALERTS</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Layer pills -->
+      <div class="layer-pills" id="layerPills">
+        <div class="layer-pill on" id="pill-parking" onclick="qToggle('parking')">🅿 Parking</div>
+        <div class="layer-pill on" id="pill-restrict" onclick="qToggle('restrict')">⛔ Zones</div>
+        <div class="layer-pill on" id="pill-food" onclick="qToggle('food')">🍽 Food</div>
+        <div class="layer-pill" id="pill-traffic" onclick="qToggle('traffic')">🚦 Traffic</div>
+        <div class="layer-pill" id="pill-danger" onclick="qToggle('danger')">☠ Danger</div>
+        <div class="layer-pill" id="pill-service" onclick="qToggle('service')">🔧 Service</div>
+        <div class="layer-pill" id="pill-fuel" onclick="qToggle('fuel')">⛽ Fuel</div>
+        <div class="layer-pill" id="pill-weigh" onclick="qToggle('weigh')">⚖ Weigh</div>
+      </div>
+
+      <!-- Map controls -->
+      <div class="map-controls">
+        <div class="map-btn" onclick="MAP.zoomIn()">＋</div>
+        <div class="map-btn" onclick="MAP.zoomOut()">－</div>
+        <div class="map-btn" onclick="locateMe()">📍</div>
+        <div class="map-btn" id="btnSat" onclick="toggleSat()">🛰</div>
+        <div class="map-btn" id="btnNav" onclick="toggleNavMode()">🧭</div>
+        <div class="map-btn" onclick="toggleTrafficHUD()">📊</div>
+        <div class="map-btn" onclick="openGoogleMapsNav()" style="font-size:13px;font-weight:900">G</div>
+      </div>
+
+      <!-- Weather widget -->
+      <div class="weather-widget" onclick="openModal('weatherModal')">
+        <div class="weather-widget-icon" id="wwIcon">⛅</div>
+        <div>
+          <div class="weather-widget-temp" id="wwTemp">34°C</div>
+          <div class="weather-widget-cond" id="wwCond">Partly Cloudy</div>
+        </div>
+      </div>
+
+      <!-- SOS button -->
+      <button class="sos-btn" onclick="openModal('sosModal')">🆘 SOS</button>
+
+      <!-- Traffic HUD -->
+      <div class="traffic-hud" id="trafficHUD">
+        <div class="traffic-hud-title">🚦 LIVE TRAFFIC — CITY SPEEDS km/h</div>
+        <div class="traf-bar-row" id="trafficHUDBar"></div>
+      </div>
+
+      <!-- Legend -->
+      <div class="map-legend">
+        <div class="legend-title">MAP LEGEND</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Restriction Zone</div>
+        <div class="legend-item"><div class="legend-line" style="background:#dc2626"></div>Dangerous Route</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Parking (Free)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--amber)"></div>Parking (Low)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--orange)"></div>Food / Dhaba</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--purple)"></div>Service Center</div>
+        <div class="legend-item"><div class="legend-line" style="background:var(--sky)"></div>Your Route (REAL ROAD)</div>
+        <div class="legend-item"><div class="legend-line" style="background:var(--green)"></div>Free Traffic</div>
+        <div class="legend-item"><div class="legend-line" style="background:var(--red)"></div>Heavy Traffic</div>
+      </div>
+    </div><!-- /map-area -->
+  </div><!-- /app-body -->
+
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <div class="status-item"><div class="status-dot blink" style="background:var(--green)"></div>LIVE</div>
+    <div class="status-item"><div class="status-dot" style="background:var(--red)"></div>NH48 Mumbai Ban 08–22h</div>
+    <div class="status-item"><div class="status-dot" style="background:var(--red)"></div>Delhi Ring Rd: STANDSTILL</div>
+    <div class="status-item"><div class="status-dot" style="background:var(--green)"></div>REAL ROAD ROUTING ACTIVE</div>
+    <div class="status-item" id="navStatusBar" style="display:none"><div class="status-dot blink" style="background:var(--sky)"></div>NAVIGATION ACTIVE</div>
+    <div class="status-item" id="clockStatusBar">🕐 --:--</div>
+  </div>
+</div><!-- /APP -->
+
+<!-- ════════ MODALS ════════ -->
+<div class="modal-overlay" id="sosModal">
+  <div class="modal-box modal-sos">
+    <div class="modal-title" style="color:var(--red)">🆘 EMERGENCY SOS</div>
+    <div class="modal-sub">Dispatch emergency services immediately.</div>
+    <div class="sos-success" id="sosSuccess">✅ SOS Alert Dispatched! Emergency services notified. Stay at location.</div>
+    <div class="emergency-numbers">
+      <div class="emg-title">TAP TO CALL</div>
+      <div class="emg-grid">
+        <div class="emg-item" onclick="callNumber('112')"><div class="emg-num">112</div><div class="emg-lbl">Emergency</div></div>
+        <div class="emg-item" onclick="callNumber('1033')"><div class="emg-num">1033</div><div class="emg-lbl">Highway</div></div>
+        <div class="emg-item" onclick="callNumber('108')"><div class="emg-num">108</div><div class="emg-lbl">Ambulance</div></div>
+        <div class="emg-item" onclick="callNumber('101')"><div class="emg-num">101</div><div class="emg-lbl">Fire</div></div>
+      </div>
+    </div>
+    <div class="sos-grid">
+      <div class="sos-opt" onclick="dispatchSOS('🚨 Accident')"><div class="sos-opt-icon">🚨</div><div class="sos-opt-name">ACCIDENT</div><div class="sos-opt-desc">Emergency + ambulance</div></div>
+      <div class="sos-opt" onclick="dispatchSOS('🔧 Breakdown')"><div class="sos-opt-icon">🔧</div><div class="sos-opt-name">BREAKDOWN</div><div class="sos-opt-desc">Roadside assistance</div></div>
+      <div class="sos-opt" onclick="dispatchSOS('🏥 Medical')"><div class="sos-opt-icon">🏥</div><div class="sos-opt-name">MEDICAL</div><div class="sos-opt-desc">Ambulance dispatch</div></div>
+      <div class="sos-opt" onclick="dispatchSOS('🔥 Fire/Hazmat')"><div class="sos-opt-icon">🔥</div><div class="sos-opt-name">FIRE / HAZMAT</div><div class="sos-opt-desc">Fire brigade + NDRF</div></div>
+      <div class="sos-opt" onclick="dispatchSOS('👮 Police')"><div class="sos-opt-icon">👮</div><div class="sos-opt-name">POLICE</div><div class="sos-opt-desc">Police assistance</div></div>
+      <div class="sos-opt" onclick="dispatchSOS('🌊 Flood')"><div class="sos-opt-icon">🌊</div><div class="sos-opt-name">FLOOD</div><div class="sos-opt-desc">Disaster response</div></div>
+      <div class="sos-opt" onclick="dispatchSOS('💡 Tyre Burst')"><div class="sos-opt-icon">💡</div><div class="sos-opt-name">TYRE BURST</div><div class="sos-opt-desc">Roadside tyre</div></div>
+      <div class="sos-opt" onclick="dispatchSOS('🛡 Security')"><div class="sos-opt-icon">🛡</div><div class="sos-opt-name">SECURITY</div><div class="sos-opt-desc">Police escort</div></div>
+    </div>
+    <button class="modal-close" onclick="closeModal('sosModal')">CLOSE ✕</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="trafficModal">
+  <div class="modal-box modal-sky">
+    <div class="modal-title" style="color:var(--sky)">🚦 Live Traffic Analysis</div>
+    <div class="modal-sub">Real-time congestion data across major Indian highways</div>
+    <div id="trafficModalBody"></div>
+    <button class="modal-close" onclick="closeModal('trafficModal')">CLOSE ✕</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="restrictModal">
+  <div class="modal-box modal-amber">
+    <div class="modal-title" style="color:var(--amber)">⏱ Time Restrictions</div>
+    <div class="modal-sub">Heavy vehicle entry hours — verify locally</div>
+    <div style="overflow-x:auto;">
+      <table class="restrict-table"><thead><tr><th>CITY</th><th>RESTRICTION</th><th>TYPE</th><th style="color:var(--green)">WINDOW</th><th>STATUS</th></tr></thead>
+      <tbody id="restrictBody"></tbody></table>
+    </div>
+    <button class="modal-close" onclick="closeModal('restrictModal')">CLOSE ✕</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="fuelCalcModal">
+  <div class="modal-box modal-amber">
+    <div class="modal-title" style="color:var(--orange)">⛽ Fuel Cost Calculator</div>
+    <div class="modal-sub">Estimate fuel consumption and trip cost</div>
+    <div class="fuel-calc-grid">
+      <div><label class="field-label">DISTANCE (km)</label><input class="field-input" type="number" id="fc-dist" placeholder="e.g. 450" oninput="calcFuel()"></div>
+      <div><label class="field-label">MILEAGE (km/L)</label><input class="field-input" type="number" id="fc-mileage" value="4.5" oninput="calcFuel()"></div>
+      <div><label class="field-label">DIESEL PRICE (₹/L)</label><input class="field-input" type="number" id="fc-price" value="92" oninput="calcFuel()"></div>
+      <div><label class="field-label">LOAD FACTOR</label>
+        <select class="field-input field-select" id="fc-load" onchange="calcFuel()">
+          <option value="1.0">Empty (1.0×)</option>
+          <option value="1.2" selected>Half Load (1.2×)</option>
+          <option value="1.4">Full Load (1.4×)</option>
+          <option value="1.6">Overload (1.6×)</option>
+        </select>
+      </div>
+    </div>
+    <div class="fuel-output" id="fuelOutput" style="display:none">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+        <div><div class="fuel-output-val" id="fc-litres">—</div><div class="fuel-output-lbl">Litres</div></div>
+        <div><div class="fuel-output-val" id="fc-cost">—</div><div class="fuel-output-lbl">Total Cost</div></div>
+        <div><div class="fuel-output-val" id="fc-stops">—</div><div class="fuel-output-lbl">Fuel Stops</div></div>
+      </div>
+    </div>
+    <button class="modal-close" onclick="closeModal('fuelCalcModal')">CLOSE ✕</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="tollModal">
+  <div class="modal-box modal-amber">
+    <div class="modal-title" style="color:var(--orange)">💰 Toll Calculator</div>
+    <div class="modal-sub">Estimate toll costs — FASTag & cash rates</div>
+    <div id="tollContent"></div>
+    <button class="modal-close" onclick="closeModal('tollModal')">CLOSE ✕</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="weatherModal">
+  <div class="modal-box modal-sky">
+    <div class="modal-title" style="color:var(--sky)">⛅ Weather & Road Conditions</div>
+    <div class="modal-sub">Current conditions across major route corridors</div>
+    <div id="weatherModalBody"></div>
+    <button class="modal-close" onclick="closeModal('weatherModal')">CLOSE ✕</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="profileModal">
+  <div class="modal-box modal-amber">
+    <div class="modal-title" style="color:var(--amber)">👤 Driver Profile</div>
+    <div class="modal-sub" id="profileSub">Your account & trip statistics</div>
+    <div id="profileContent"></div>
+    <button class="btn-action red" onclick="doLogout()" style="margin-top:8px;">EXIT APP ✕</button>
+    <button class="modal-close" onclick="closeModal('profileModal')">CLOSE ✕</button>
+  </div>
+</div>
+
+<datalist id="cityList">
+  <option value="Mumbai"><option value="Delhi"><option value="Chennai"><option value="Kolkata">
+  <option value="Bengaluru"><option value="Hyderabad"><option value="Pune"><option value="Ahmedabad">
+  <option value="Surat"><option value="Jaipur"><option value="Lucknow"><option value="Nagpur">
+  <option value="Indore"><option value="Bhopal"><option value="Chandigarh"><option value="Kochi">
+  <option value="Coimbatore"><option value="Vizag"><option value="Nashik"><option value="Guwahati">
+  <option value="Amritsar"><option value="Vadodara"><option value="Patna"><option value="Ranchi">
+</datalist>
+
+<script>
+'use strict';
+
+/* ══════════════════════════════════════════
+   DATA
+══════════════════════════════════════════ */
+const CITIES = {
+  Mumbai:[19.0760,72.8777], Delhi:[28.6139,77.2090], Chennai:[13.0827,80.2707],
+  Kolkata:[22.5726,88.3639], Bengaluru:[12.9716,77.5946], Hyderabad:[17.3850,78.4867],
+  Pune:[18.5204,73.8567], Ahmedabad:[23.0225,72.5714], Surat:[21.1702,72.8311],
+  Jaipur:[26.9124,75.7873], Lucknow:[26.8467,80.9462], Nagpur:[21.1458,79.0882],
+  Indore:[22.7196,75.8577], Bhopal:[23.2599,77.4126], Chandigarh:[30.7333,76.7794],
+  Kochi:[9.9312,76.2673], Coimbatore:[11.0168,76.9558], Vizag:[17.6868,83.2185],
+  Nashik:[19.9975,73.7898], Guwahati:[26.1445,91.7362], Amritsar:[31.6340,74.8723],
+  Vadodara:[22.3072,73.1812], Patna:[25.5941,85.1376], Ranchi:[23.3441,85.3096]
+};
+
+const TRAFFIC_SEGS = [
+  {p:[[28.72,77.02],[28.65,77.10],[28.58,77.18],[28.52,77.22]],lvl:3,name:'Delhi Ring Road',city:'Delhi',speed:4,hw:'NH44'},
+  {p:[[28.55,77.20],[28.50,77.25],[28.44,77.08]],lvl:2,name:'Delhi–Gurgaon NH48',city:'Delhi',speed:22,hw:'NH48'},
+  {p:[[19.22,72.92],[19.15,72.89],[19.07,72.88]],lvl:3,name:'Mumbai Western Exp',city:'Mumbai',speed:7,hw:'WEH'},
+  {p:[[19.07,72.88],[18.95,72.90],[18.60,73.85]],lvl:2,name:'Mumbai–Pune NH48',city:'Mumbai',speed:34,hw:'NH48'},
+  {p:[[18.60,73.85],[18.40,73.92],[17.38,78.48]],lvl:1,name:'Pune–Hyderabad NH65',city:'Pune',speed:58,hw:'NH65'},
+  {p:[[13.12,77.62],[12.97,77.59],[12.84,77.62]],lvl:3,name:'Bengaluru ORR',city:'Bengaluru',speed:5,hw:'ORR'},
+  {p:[[13.06,80.26],[13.09,80.21],[13.13,80.17]],lvl:2,name:'Chennai Port Road',city:'Chennai',speed:27,hw:'NH16'},
+  {p:[[22.62,88.39],[22.57,88.36],[22.50,88.31]],lvl:1,name:'Kolkata NH19',city:'Kolkata',speed:50,hw:'NH19'},
+  {p:[[17.42,78.49],[17.44,78.52],[17.47,78.58]],lvl:2,name:'Hyderabad GHMC',city:'Hyderabad',speed:29,hw:'NH44'},
+  {p:[[21.21,79.11],[21.15,79.09],[21.10,79.07]],lvl:0,name:'Nagpur NH44',city:'Nagpur',speed:74,hw:'NH44'},
+  {p:[[26.91,75.81],[26.96,75.83],[27.01,75.87]],lvl:1,name:'Jaipur NH48',city:'Jaipur',speed:54,hw:'NH48'},
+  {p:[[30.76,76.81],[30.73,76.78],[30.70,76.73]],lvl:0,name:'Chandigarh NH5',city:'Chandigarh',speed:70,hw:'NH5'},
+  {p:[[23.06,72.61],[23.01,72.57],[22.95,72.51]],lvl:1,name:'Ahmedabad NH48',city:'Ahmedabad',speed:49,hw:'NH48'},
+  {p:[[26.86,80.96],[26.89,80.94],[26.91,80.98]],lvl:2,name:'Lucknow NH44',city:'Lucknow',speed:24,hw:'NH44'},
+  {p:[[22.60,88.30],[22.67,88.27],[22.71,88.24]],lvl:0,name:'Kolkata–Dankuni',city:'Kolkata',speed:65,hw:'NH12'},
+];
+const TCOLS = ['#10b981','#f59e0b','#ef4444','#7f1d1d'];
+const TLBLS = ['Free Flow','Moderate','Heavy','Standstill'];
+
+const PARKING_DATA = [
+  {n:'JNPT Truck Terminal',city:'Mumbai',slots:450,avail:120,f:['Diesel','Workshop','Rest','ATM','Security'],dist:'2.1km',lat:18.949,lng:72.944,ph:'022-27244120'},
+  {n:'IMT Gurgaon Truck Park',city:'Delhi NCR',slots:800,avail:234,f:['24/7','Diesel','ATM','Canteen','CCTV'],dist:'4.5km',lat:28.449,lng:77.059,ph:'0124-2391001'},
+  {n:'Koyambedu Terminal',city:'Chennai',slots:350,avail:0,f:['Workshop','Canteen','Water'],dist:'1.2km',lat:13.071,lng:80.194,ph:'044-23792223'},
+  {n:'Yelahanka Truck Stop',city:'Bengaluru',slots:200,avail:45,f:['Diesel','Canteen','Water'],dist:'8.3km',lat:13.100,lng:77.596,ph:'080-28462145'},
+  {n:'MIDC Logistics Hub',city:'Pune',slots:600,avail:312,f:['24/7','Diesel','Workshop','Security','ATM'],dist:'3.7km',lat:18.628,lng:73.912,ph:'020-27472001'},
+  {n:'Kandla Port Bay',city:'Kandla',slots:1200,avail:567,f:['24/7','Security','Weigh Bridge','Diesel'],dist:'12km',lat:23.022,lng:72.490,ph:'02836-220222'},
+  {n:'Ring Road Truck Stop',city:'Nagpur',slots:150,avail:89,f:['Diesel','Rest','Water','Canteen'],dist:'0.8km',lat:21.165,lng:79.066,ph:'0712-2760100'},
+  {n:'ORR Rest Area East',city:'Hyderabad',slots:400,avail:15,f:['24/7','Diesel','Canteen','AC Rest'],dist:'5.2km',lat:17.450,lng:78.572,ph:'040-23311001'},
+  {n:'Dankuni Terminal',city:'Kolkata',slots:900,avail:445,f:['24/7','ATM','Canteen','Workshop','Security'],dist:'6.8km',lat:22.671,lng:88.272,ph:'033-26721034'},
+];
+
+const FOOD_DATA = [
+  {n:'Highway King Dhaba',city:'Delhi',hw:'NH44',type:'dhaba',diet:'both',desc:'Famous paratha, lassi, tandoori. 24/7 hot meals.',price:'₹60-120',open:'24/7',lat:28.75,lng:77.15,r:4.8,phone:'9811012345'},
+  {n:'Sardarji da Dhaba',city:'Ambala',hw:'NH44',type:'dhaba',diet:'both',desc:'Makke di roti, sarson saag, white butter lassi.',price:'₹70-130',open:'6AM-11PM',lat:30.37,lng:76.78,r:4.7,phone:'9876543210'},
+  {n:'Punjabi Dhaba NH44',city:'Nagpur',hw:'NH44',type:'dhaba',diet:'both',desc:'Dal makhani, butter naan. AC section.',price:'₹80-150',open:'24/7',lat:21.18,lng:79.10,r:4.5,phone:'9822301456'},
+  {n:'Truck Wala Chai NH44',city:'Nagpur',hw:'NH44',type:'chai',diet:'veg',desc:'24/7 chai, pakoda, biscuit.',price:'₹10-30',open:'24/7',lat:21.20,lng:79.08,r:4.9,phone:'9423101234'},
+  {n:'Rajasthani Thali Palace',city:'Jaipur',hw:'NH48',type:'dhaba',diet:'veg',desc:'Dal baati churma, 15-item thali.',price:'₹80-150',open:'7AM-10PM',lat:26.95,lng:75.82,r:4.8,phone:'9414501234'},
+  {n:'Mumbai Street King',city:'Mumbai',hw:'NH48',type:'canteen',diet:'both',desc:'Vada pav, pav bhaji, cutting chai.',price:'₹20-60',open:'24/7',lat:19.18,lng:72.96,r:4.4,phone:'9892123456'},
+  {n:'Hyderabad Biryani Point',city:'Hyderabad',hw:'NH44',type:'restaurant',diet:'nonveg',desc:'Dum biryani, haleem. AC restaurant.',price:'₹90-180',open:'10AM-11PM',lat:17.39,lng:78.46,r:4.6,phone:'9848012345'},
+  {n:'Tamil Nadu Mess',city:'Chennai',hw:'NH16',type:'mess',diet:'veg',desc:'Full meals ₹65. Sambar, rasam, rice unlimited.',price:'₹50-90',open:'7AM-9PM',lat:13.04,lng:80.27,r:4.3,phone:'9444012345'},
+  {n:'Amritsar Langar Stop',city:'Amritsar',hw:'NH354',type:'dhaba',diet:'veg',desc:'Pure veg dal, roti, lassi. Community style.',price:'₹50-90',open:'5AM-11PM',lat:31.63,lng:74.87,r:4.9,phone:'9815512345'},
+  {n:'Kerala Parotta Centre',city:'Kochi',hw:'NH66',type:'mess',diet:'both',desc:'Parotta, appam+stew, fish curry.',price:'₹60-130',open:'7AM-11PM',lat:9.93,lng:76.27,r:4.7,phone:'9447012345'},
+  {n:'Madurai Kari Dosa',city:'Madurai',hw:'NH85',type:'mess',diet:'both',desc:'Kari dosa, mutton curry, filter coffee.',price:'₹60-140',open:'6AM-10PM',lat:9.92,lng:78.12,r:4.8,phone:'9445012345'},
+  {n:'Indore Poha Jalebi',city:'Indore',hw:'NH47',type:'snacks',diet:'veg',desc:'Famous Indore poha, crispy jalebi.',price:'₹30-60',open:'6AM-11AM',lat:22.72,lng:75.86,r:4.9,phone:'9826512345'},
+  {n:'Ludhiana Makke Wala',city:'Ludhiana',hw:'NH44',type:'dhaba',diet:'veg',desc:'Sarson saag, makke di roti, lassi.',price:'₹80-140',open:'7AM-10PM',lat:30.90,lng:75.86,r:4.8,phone:'9876001234'},
+  {n:'NH48 Kadak Chai',city:'Pune',hw:'NH48',type:'chai',diet:'veg',desc:'Cutting chai, vada, samosa. 24/7 truck stop.',price:'₹15-40',open:'24/7',lat:18.60,lng:73.90,r:4.7,phone:'9881012345'},
+  {n:'Bengal Roadside Tea',city:'Kolkata',hw:'NH19',type:'chai',diet:'veg',desc:'Cha, muri, telebhaja. Classic Kolkata roadside.',price:'₹10-30',open:'5AM-10PM',lat:22.55,lng:88.38,r:4.6,phone:'9831012345'},
+  {n:'Bhopal Highway Canteen',city:'Bhopal',hw:'NH44',type:'canteen',diet:'both',desc:'Poha, Bhopal biryani, chicken curry.',price:'₹40-90',open:'7AM-9PM',lat:23.27,lng:77.40,r:4.0,phone:'9826123456'},
+  {n:'Vizag Fish Fry Dhaba',city:'Vizag',hw:'NH16',type:'dhaba',diet:'nonveg',desc:'Fresh sea fish fry, prawn curry.',price:'₹100-220',open:'11AM-10PM',lat:17.68,lng:83.22,r:4.6,phone:'9848512345'},
+  {n:'Guwahati Assamese Thali',city:'Guwahati',hw:'NH27',type:'mess',diet:'both',desc:'Fish curry, rice, dal, authentic NE food.',price:'₹80-150',open:'10AM-9PM',lat:26.14,lng:91.74,r:4.5,phone:'9435012345'},
+];
+
+const SERVICE_DATA = [
+  {type:'repair',icon:'🔧',n:'NH44 Truck Workshop 24/7',city:'Nagpur',desc:'All repairs, engine, tyre, welding. 24/7.',ph:'9823012345',dist:'1.0km',lat:21.16,lng:79.12,r:4.4,open:'24/7'},
+  {type:'repair',icon:'🔧',n:'Mahindra ASC Mumbai',city:'Mumbai',desc:'Authorized. Engine, tyre, AC, spares.',ph:'022-28445678',dist:'3.2km',lat:19.20,lng:72.95,r:4.7,open:'8AM-8PM'},
+  {type:'repair',icon:'🔩',n:'Tata Motors Delhi ASC',city:'Delhi',desc:'Diagnostics, OEM parts, body repair.',ph:'011-46012345',dist:'4.5km',lat:28.68,lng:77.22,r:4.8,open:'7AM-9PM'},
+  {type:'repair',icon:'🔧',n:'Ambika Truck Repair',city:'Chennai',desc:'Engine overhaul, hydraulics, 24hr breakdown.',ph:'9444512345',dist:'2.0km',lat:13.05,lng:80.25,r:4.2,open:'24/7'},
+  {type:'tyre',icon:'⚙',n:'Apollo Tyres NH48',city:'Pune',desc:'All tyre brands, alignment, balancing.',ph:'9881512345',dist:'0.8km',lat:18.55,lng:73.88,r:4.5,open:'6AM-10PM'},
+  {type:'repair',icon:'🔧',n:'Kolkata Truck Service Hub',city:'Kolkata',desc:'Multi-brand, 50+ spare parts, body work.',ph:'9831512345',dist:'3.1km',lat:22.60,lng:88.35,r:4.3,open:'8AM-8PM'},
+  {type:'tyre',icon:'⚙',n:'MRF Tyre Center Bangalore',city:'Bengaluru',desc:'MRF authorized. All truck/trailer sizes.',ph:'080-23456789',dist:'2.5km',lat:12.97,lng:77.65,r:4.6,open:'7AM-9PM'},
+  {type:'fuel',icon:'⛽',n:'HPCL Truck Fuel Point',city:'Hyderabad',desc:'24/7 diesel. Cash + FastTag. Bulk fuel.',ph:'9849012345',dist:'1.2km',lat:17.42,lng:78.49,r:4.4,open:'24/7'},
+];
+
+const ALERTS_DATA = [
+  {cat:'restrict',icon:'⛔',title:'NH48 Mumbai Entry Banned',body:'Heavy vehicles (>7.5T) banned 8AM–10PM on Western Express Highway.',loc:'Mumbai',tags:['TIME RESTRICT','HCV/TRAILER'],urgent:true},
+  {cat:'traffic',icon:'🚦',title:'Delhi Ring Road — STANDSTILL',body:'Severe congestion. 3hr+ delay. Use NH9 flyover or Peripheral Expressway.',loc:'Delhi NCR',tags:['STANDSTILL','DELAY:3HR+'],urgent:true},
+  {cat:'restrict',icon:'⛔',title:'Bengaluru ORR Inner Ban',body:'All heavy vehicles banned inner ORR 7AM–11PM.',loc:'Bengaluru',tags:['TIME RESTRICT','DAILY'],urgent:true},
+  {cat:'danger',icon:'☠',title:'Lonavala Ghat — Dense Fog + Accidents',body:'Dense fog + 3 accidents. Speed limit 30km/h enforced. Police escort after dark.',loc:'Pune Expressway',tags:['DANGEROUS','FOG','POLICE'],urgent:true},
+  {cat:'danger',icon:'☠',title:'NH-58 Active Landslide',body:'Active landslide near Devprayag km 287. Night driving banned.',loc:'Uttarakhand',tags:['LANDSLIDE','DIVERTED'],urgent:true},
+  {cat:'info',icon:'⚖',title:'Weigh Bridge Active — NH44 km847',body:'Narayanpur weigh station active 24/7. Max GVW 40 tonnes.',loc:'Nagpur',tags:['WEIGH BRIDGE','24/7'],urgent:false},
+  {cat:'info',icon:'✅',title:'NH48 Night Window — CLEAR',body:'Pune Expressway 10PM–6AM clear. Avg speed 65km/h.',loc:'Pune',tags:['NIGHT OK','CLEAR'],urgent:false},
+  {cat:'info',icon:'⛽',title:'Fuel Gap Alert — NH44 MP',body:'No fuel station for 185km between Narsinghpur–Damoh.',loc:'Madhya Pradesh',tags:['FUEL ALERT','185KM GAP'],urgent:true},
+  {cat:'traffic',icon:'🚧',title:'Road Widening NH58 Roorkee',body:'Single lane near Roorkee bypass. 40-minute delay.',loc:'Uttarakhand',tags:['CONSTRUCTION','SINGLE LANE'],urgent:false},
+  {cat:'info',icon:'🌊',title:'Flood Warning — NH27 Assam',body:'River Brahmaputra near flood level. NH27 km 389 watch.',loc:'Assam',tags:['FLOOD WATCH','MONITOR'],urgent:false},
+  {cat:'danger',icon:'☠',title:'Munnar Ghat — Slippery',body:'Heavy overnight rain. Ghat road extremely slippery.',loc:'Kerala',tags:['SLIPPERY','WET ROAD'],urgent:true},
+  {cat:'traffic',icon:'🚦',title:'Hyderabad GHMC Jam — 2hr Delay',body:'GHMC inner roads congested due to metro construction.',loc:'Hyderabad',tags:['CONSTRUCTION','2HR DELAY'],urgent:false},
+];
+
+const TIME_RESTRICTIONS = [
+  {city:'Mumbai (BMC)',restrict:'HVs >7.5T BANNED',type:'HCV/Trailer',window:'10PM–6AM only',active:true},
+  {city:'Delhi NCR',restrict:'Commercial restricted',type:'All lorries',window:'11PM–6AM only',active:true},
+  {city:'Bengaluru (BBMP)',restrict:'Goods >2T restricted',type:'MCV/HCV',window:'11PM–7AM only',active:true},
+  {city:'Chennai (Corp)',restrict:'Lorries BANNED daytime',type:'HCV/Trailer',window:'9PM–6AM only',active:true},
+  {city:'Hyderabad (GHMC)',restrict:'Heavy goods restricted',type:'HCV/Trailer',window:'11PM–7AM only',active:true},
+  {city:'Pune (PMC)',restrict:'Heavy vehicles restricted',type:'HCV/Trailer',window:'10PM–8AM only',active:true},
+  {city:'Kolkata (KMC)',restrict:'Lorries banned central',type:'All lorries',window:'9PM–7AM only',active:true},
+  {city:'Ahmedabad (AMC)',restrict:'Restricted peak hours',type:'HCV/Trailer',window:'10PM–6AM only',active:true},
+  {city:'Jaipur (JMC)',restrict:'Old city completely banned',type:'All lorries',window:'Bypass required',active:true},
+  {city:'Indore (IMC)',restrict:'4-zone restriction',type:'Lorries >7.5T',window:'9PM–6AM only',active:true},
+  {city:'Surat (SMC)',restrict:'Heavy vehicles daytime ban',type:'HCV/Trailer',window:'10PM–7AM only',active:true},
+  {city:'Nagpur (NMC)',restrict:'Inner city restricted',type:'MCV/HCV',window:'11PM–7AM only',active:false},
+];
+
+const TOLL_ROUTES = [
+  {route:'Delhi–Mumbai (NH48)',dist:1450,lcv:1820,mcv:2910,hcv:4380,trailer:5840},
+  {route:'Delhi–Chennai (NH44)',dist:2200,lcv:2640,mcv:4220,hcv:6340,trailer:8450},
+  {route:'Mumbai–Pune (Expressway)',dist:150,lcv:310,mcv:500,hcv:750,trailer:1000},
+  {route:'Bengaluru–Chennai (NH48)',dist:350,lcv:490,mcv:780,hcv:1170,trailer:1560},
+  {route:'Hyderabad–Nagpur (NH44)',dist:500,lcv:680,mcv:1080,hcv:1630,trailer:2170},
+  {route:'Kolkata–Delhi (NH19)',dist:1500,lcv:1680,mcv:2690,hcv:4030,trailer:5380},
+  {route:'Chennai–Coimbatore',dist:490,lcv:590,mcv:940,hcv:1410,trailer:1880},
+  {route:'Ahmedabad–Mumbai (NH48)',dist:550,lcv:660,mcv:1060,hcv:1580,trailer:2110},
+];
+
+const WEATHER_DATA = [
+  {city:'Delhi',temp:38,cond:'Hot & Hazy',icon:'🌤',wind:18,humidity:55,vis:6,road:'Dry – Good',risk:'low'},
+  {city:'Mumbai',temp:29,cond:'Humid, Showers',icon:'🌦',wind:24,humidity:88,vis:4,road:'Wet – Caution',risk:'medium'},
+  {city:'Chennai',temp:34,cond:'Partly Cloudy',icon:'⛅',wind:16,humidity:72,vis:8,road:'Dry – Good',risk:'low'},
+  {city:'Bengaluru',temp:24,cond:'Overcast',icon:'☁',wind:12,humidity:78,vis:7,road:'Damp – Care',risk:'low'},
+  {city:'Hyderabad',temp:36,cond:'Clear & Hot',icon:'☀',wind:14,humidity:48,vis:10,road:'Dry – Good',risk:'low'},
+  {city:'Pune',temp:27,cond:'Light Rain',icon:'🌧',wind:20,humidity:82,vis:5,road:'Wet – Slow',risk:'medium'},
+  {city:'Nagpur',temp:41,cond:'Extreme Heat',icon:'🔥',wind:10,humidity:38,vis:9,road:'Hot Tar Risk',risk:'high'},
+  {city:'Kolkata',temp:32,cond:'Thunderstorm',icon:'⛈',wind:35,humidity:90,vis:3,road:'Flooding Risk',risk:'high'},
+  {city:'Jaipur',temp:43,cond:'Scorching',icon:'🌡',wind:22,humidity:22,vis:8,road:'Dry – Hot',risk:'medium'},
+  {city:'Chandigarh',temp:32,cond:'Clear',icon:'☀',wind:10,humidity:45,vis:10,road:'Good',risk:'low'},
+];
+
+const FLEET_DATA = [
+  {num:'MH-12-AB-1234',driver:'Ramesh Kumar',status:'moving',loc:'NH48 near Pune',speed:62,load:'Container 18T',fuel:78,lat:18.80,lng:73.95},
+  {num:'DL-01-XY-5678',driver:'Suresh Singh',status:'moving',loc:'Delhi Ring Road',speed:18,load:'General 12T',fuel:45,lat:28.60,lng:77.12},
+  {num:'TN-22-CD-9012',driver:'Murugan P.',status:'stopped',loc:'Chennai Port',speed:0,load:'Empty',fuel:92,lat:13.09,lng:80.27},
+  {num:'KA-09-EF-3456',driver:'Vishwa Nath',status:'moving',loc:'Bengaluru ORR',speed:11,load:'Electronics 8T',fuel:55,lat:12.98,lng:77.58},
+  {num:'GJ-05-GH-7890',driver:'Haresh Patel',status:'moving',loc:'NH48 Vadodara',speed:70,load:'Textiles 15T',fuel:62,lat:22.32,lng:73.18},
+  {num:'UP-78-IJ-2345',driver:'Bablu Yadav',status:'idle',loc:'Lucknow Depot',speed:0,load:'Waiting',fuel:88,lat:26.84,lng:80.95},
+  {num:'RJ-14-KL-6789',driver:'Mahesh Sharma',status:'moving',loc:'Jaipur–Ajmer',speed:55,load:'Marble 20T',fuel:34,lat:26.45,lng:74.88},
+  {num:'WB-12-MN-0123',driver:'Karim Ali',status:'idle',loc:'Kolkata Terminal',speed:0,load:'Waiting',fuel:71,lat:22.67,lng:88.27},
+  {num:'AP-28-OP-4567',driver:'Raju Naidu',status:'stopped',loc:'Vijayawada Toll',speed:0,load:'Rice 22T',fuel:29,lat:16.50,lng:80.62},
+  {num:'MH-04-QR-8901',driver:'Prakash More',status:'moving',loc:'Mumbai–Nashik',speed:48,load:'Cement 14T',fuel:41,lat:19.60,lng:73.40},
+];
+
+const LOGBOOK_DATA = [
+  {date:'2025-01-27',from:'Delhi',to:'Mumbai',dist:1450,hrs:22,toll:4380,fuel:322,cargo:'Container',status:'completed',notes:'Overnight run. Stopped at Nagpur for 3hrs rest.'},
+  {date:'2025-01-25',from:'Mumbai',to:'Pune',dist:150,hrs:3,toll:750,fuel:33,cargo:'General',status:'completed',notes:'Morning run. Clear traffic via Expressway.'},
+  {date:'2025-01-23',from:'Chennai',to:'Bengaluru',dist:350,hrs:7,toll:1170,fuel:78,cargo:'Electronics',status:'completed',notes:'Caution at Hosur ghat. Reached on time.'},
+  {date:'2025-01-20',from:'Kolkata',to:'Patna',dist:580,hrs:11,toll:1260,fuel:129,cargo:'Rice',status:'completed',notes:'NH19. Weigh bridge cleared at Barhi.'},
+  {date:'2025-01-18',from:'Hyderabad',to:'Nagpur',dist:500,hrs:10,toll:1630,fuel:111,cargo:'Machinery',status:'completed',notes:'Night window used. Smooth run.'},
+];
+
+const DANGEROUS_ROUTES = [
+  {n:'Rohtang Pass',path:[[32.3,77.1],[32.5,77.2],[32.7,77.4]],r:'Landslides, altitude, zero visibility fog'},
+  {n:'NH-58 Rishikesh–Badrinath',path:[[30.0,78.2],[30.5,79.0],[30.8,79.5]],r:'Mountain, flash floods, narrow hairpins'},
+  {n:'Lonavala Ghat',path:[[18.75,73.40],[18.70,73.44],[18.65,73.48]],r:'Fog, blind turns, steep gradient'},
+  {n:'NH-44 Balaghat Section',path:[[21.8,80.1],[22.0,80.3],[22.2,80.5]],r:'Wildlife crossing, no street lighting'},
+  {n:'Munnar Ghat Kerala',path:[[10.0,77.0],[10.1,77.1],[10.3,77.2]],r:'Hairpin bends, rain damage, no guardrails'},
+];
+
+const SUGGESTIONS = [
+  ...Object.keys(CITIES).map(c=>({i:'🏙',t:c})),
+  {i:'🍽',t:'Food on NH44'},{i:'🍽',t:'Dhaba near Delhi'},{i:'☕',t:'24/7 chai stop'},
+  {i:'🔧',t:'Service centers Mumbai'},{i:'🅿',t:'Truck parking Chennai'},
+  {i:'☠',t:'Dangerous routes'},{i:'⛔',t:'Time restrictions'},
+  {i:'🚦',t:'Traffic analysis'},{i:'⛽',t:'Fuel calculator'},{i:'💰',t:'Toll rates'},
+];
+
+/* ══════════════════════════════════════════
+   AUTH
+══════════════════════════════════════════ */
+let CU = null;
+const USERS = [
+  {mob:'9999999999',pw:'demo123',name:'Demo Driver',veh:'HCV',fleet:'Demo Fleet',trips:47,km:68450},
+  {mob:'admin',pw:'admin',name:'Admin User',veh:'LCV',fleet:'Admin Co.',trips:12,km:8200},
+];
+
+function switchTab(mode){
+  const isLogin = mode==='login';
+  document.getElementById('loginForm').style.display=isLogin?'block':'none';
+  document.getElementById('registerForm').style.display=isLogin?'none':'block';
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>t.classList.toggle('active',isLogin?i===0:i===1));
+}
+function showAlert(msg,ok=false){
+  const b=document.getElementById('alertBox');
+  b.className='alert-box '+(ok?'alert-ok':'alert-err');
+  b.textContent=msg; b.style.display='block';
+  if(ok)setTimeout(()=>b.style.display='none',3500);
+}
+function togglePw(id,el){
+  const i=document.getElementById(id);
+  i.type=i.type==='password'?'text':'password';
+  el.textContent=i.type==='password'?'👁':'🙈';
+}
+function doLogin(){
+  const mob=document.getElementById('l-mob').value.trim();
+  const pw=document.getElementById('l-pw').value;
+  if(!mob){document.getElementById('fg-lmob').classList.add('show-err');document.getElementById('l-mob').classList.add('err');showAlert('Enter mobile/username');return;}
+  if(pw.length<6){document.getElementById('fg-lpw').classList.add('show-err');document.getElementById('l-pw').classList.add('err');showAlert('Password min 6 chars');return;}
+  const btn=document.getElementById('loginBtn');
+  btn.disabled=true; btn.innerHTML='<span class="spinner"></span>AUTHENTICATING...';
+  setTimeout(()=>{
+    const u=USERS.find(x=>(x.mob===mob||x.name.toLowerCase()===mob.toLowerCase())&&x.pw===pw);
+    if(u){CU={...u};launchApp();}
+    else{showAlert('❌ Wrong credentials. Try: 9999999999 / demo123');btn.disabled=false;btn.innerHTML='LOGIN TO LORRYNAV PRO';}
+  },1100);
+}
+function doRegister(){
+  const name=document.getElementById('r-name').value.trim();
+  const mob=document.getElementById('r-mob').value.trim();
+  const pw=document.getElementById('r-pw').value;
+  const veh=document.getElementById('r-veh').value;
+  let ok=true;
+  const checks=[{id:'r-name',fg:'fg-rname',fn:()=>!!name},{id:'r-mob',fg:'fg-rmob',fn:()=>/^\d{10}$/.test(mob)},{id:'r-pw',fg:'fg-rpw',fn:()=>pw.length>=6},{id:'r-veh',fg:'fg-rveh',fn:()=>!!veh}];
+  checks.forEach(c=>{const v=c.fn(); document.getElementById(c.fg).classList.toggle('show-err',!v); document.getElementById(c.id).classList.toggle('err',!v); if(!v)ok=false;});
+  if(!ok){showAlert('Fix highlighted fields.');return;}
+  if(USERS.find(x=>x.mob===mob)){showAlert('Mobile already registered!');return;}
+  const btn=document.getElementById('regBtn'); btn.disabled=true; btn.innerHTML='<span class="spinner"></span>CREATING...';
+  setTimeout(()=>{
+    const nu={mob,pw,name,veh,fleet:document.getElementById('r-fleet').value||'Independent',trips:0,km:0};
+    USERS.push(nu); CU={...nu}; launchApp();
+  },1200);
+}
+function demoLogin(){
+  CU={...USERS[0]};
+  const btn=document.getElementById('loginBtn');
+  btn.disabled=true; btn.innerHTML='<span class="spinner"></span>LOADING DEMO...';
+  setTimeout(launchApp,900);
+}
+function doLogout(){
+  CU=null; navActive=false;
+  if(navTimer)clearInterval(navTimer);
+  document.getElementById('APP').style.display='none';
+  document.getElementById('SPLASH').style.display='flex';
+  document.getElementById('loginBtn').disabled=false;
+  document.getElementById('loginBtn').innerHTML='LOGIN TO LORRYNAV PRO';
+  closeModal('profileModal');
+}
+function launchApp(){
+  document.getElementById('SPLASH').style.display='none';
+  const app=document.getElementById('APP'); app.style.display='flex';
+  document.getElementById('userAvatar').textContent=CU.name[0].toUpperCase();
+  document.getElementById('userName').textContent=CU.name;
+  document.getElementById('depDate').value=new Date().toISOString().split('T')[0];
+  if(!MAP_READY) initMap(); else MAP.invalidateSize();
+  buildAllUI();
+}
+
+/* ══════════════════════════════════════════
+   MAP INIT
+══════════════════════════════════════════ */
+let MAP, MAP_READY=false, isSat=false, streetTile, satTile;
+let LAYERS={}, LAYER_STATE={traffic:false,restrict:true,parking:true,food:true,service:false,danger:false,weigh:false,fuel:false,toll:false,police:false};
+
+/* Route display objects — cleared on each new route */
+let routePolylines=[], startMarker=null, endMarker=null, truckMarker=null;
+/* OSRM-derived full route coordinates (for truck animation) */
+let FULL_ROUTE_COORDS=[];
+let truckAnimIdx=0, truckAnimTimer=null;
+
+function mkIcon(em,sz=22){
+  return L.divIcon({html:`<div style="font-size:${sz}px;line-height:1;filter:drop-shadow(0 2px 6px rgba(0,0,0,.9))">${em}</div>`,className:'',iconAnchor:[sz/2,sz/2]});
+}
+function mkTruckIcon(){
+  return L.divIcon({html:`<span class="truck-marker-icon">🚛</span>`,className:'',iconAnchor:[14,14]});
+}
+function popHtml(col,title,body){
+  return `<div style="font-family:'Rajdhani',sans-serif;background:#0d1929;color:#f0f6ff;padding:11px 13px;border-radius:9px;min-width:200px;max-width:260px;border-top:2px solid ${col}"><b style="color:${col};font-family:'Barlow Condensed',sans-serif;font-size:13px;">${title}</b><div style="font-size:11px;margin-top:5px;color:#6b8aaa;line-height:1.6;">${body}</div></div>`;
+}
+
+function initMap(){
+  MAP_READY=true;
+  MAP=L.map('leaflet-map',{zoomControl:false,attributionControl:false}).setView([20.59,78.96],5);
+  streetTile=L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd'});
+  satTile=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19});
+  streetTile.addTo(MAP);
+
+  Object.keys(LAYER_STATE).forEach(k=>LAYERS[k]=L.layerGroup());
+
+  // City dots
+  Object.entries(CITIES).forEach(([c,[la,ln]])=>{
+    L.marker([la,ln],{icon:mkIcon('🏙',14)})
+      .bindPopup(popHtml('#f59e0b','🏙 '+c,'Major lorry hub. Toggle layers for parking, food, service.'))
+      .addTo(MAP);
+  });
+
+  // Restriction circles
+  ['Mumbai','Delhi','Bengaluru','Chennai','Hyderabad','Pune','Kolkata','Ahmedabad','Surat'].forEach(c=>{
+    if(!CITIES[c])return;
+    L.circle(CITIES[c],{radius:14000,color:'#ef4444',fillColor:'#ef4444',weight:2,fillOpacity:.055,dashArray:'8,5'})
+      .bindPopup(popHtml('#ef4444','⛔ '+c+' Restriction Zone','Heavy lorries restricted daytime. Check ⏱ TIMINGS.'))
+      .addTo(LAYERS.restrict);
+  });
+
+  // Traffic lines
+  TRAFFIC_SEGS.forEach(seg=>{
+    const c=TCOLS[seg.lvl]; const w=seg.lvl>=2?9:6;
+    L.polyline(seg.p,{color:c,weight:w,opacity:.9})
+      .bindPopup(popHtml(c,'🚦 '+seg.name,`Highway: ${seg.hw} · ${TLBLS[seg.lvl]} · ${seg.speed} km/h`))
+      .addTo(LAYERS.traffic);
+  });
+
+  // Parking
+  PARKING_DATA.forEach(p=>{
+    const pct=p.avail/p.slots; const c=pct===0?'#ef4444':pct<0.2?'#f59e0b':'#10b981';
+    L.circleMarker([p.lat,p.lng],{radius:10,fillColor:c,color:'#fff',weight:2,fillOpacity:.92})
+      .bindPopup(popHtml('#10b981','🅿 '+p.n,
+        `${p.city} · ${p.dist}<br><span style="color:${c};font-weight:700">${p.avail===0?'FULL':p.avail+' FREE'} / ${p.slots}</span><br>📞 ${p.ph}<br><a href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=driving" target="_blank" style="color:#38bdf8">📍 Google Maps</a>`))
+      .addTo(LAYERS.parking);
+  });
+
+  // Food
+  FOOD_DATA.forEach(f=>{
+    const ic=f.type==='chai'?'☕':f.type==='snacks'?'🥨':'🍽';
+    L.marker([f.lat,f.lng],{icon:mkIcon(ic,20)})
+      .bindPopup(popHtml('#f97316','🍽 '+f.n,`${f.city} · ${f.hw}<br>${f.desc}<br>💰 ${f.price} · 🕐 ${f.open}<br>⭐ ${f.r} · 📞 ${f.phone}`))
+      .addTo(LAYERS.food);
+  });
+
+  // Service
+  SERVICE_DATA.forEach(s=>L.marker([s.lat,s.lng],{icon:mkIcon('🔧',20)})
+    .bindPopup(popHtml('#a855f7','🔧 '+s.n,`${s.city} · ${s.dist}<br>${s.desc}<br>📞 ${s.ph} · 🕐 ${s.open}`))
+    .addTo(LAYERS.service));
+
+  // Dangerous routes
+  DANGEROUS_ROUTES.forEach(dr=>{
+    L.polyline(dr.path,{color:'#dc2626',weight:6,dashArray:'8,5',opacity:.95})
+      .bindPopup(popHtml('#dc2626','☠ DANGEROUS: '+dr.n,'⚠ '+dr.r+'<br><b style="color:#ef4444">Extreme caution!</b>'))
+      .addTo(LAYERS.danger);
+    L.polyline(dr.path,{color:'#dc2626',weight:18,opacity:.1}).addTo(LAYERS.danger);
+    L.marker(dr.path[1],{icon:mkIcon('☠',22)}).addTo(LAYERS.danger);
+  });
+
+  // Weigh bridges
+  [[21.14,79.08],[26.85,80.93],[17.38,78.48],[28.70,77.10],[22.57,88.36],[18.52,73.85],[13.05,80.10]].forEach(w=>
+    L.marker(w,{icon:mkIcon('⚖',19)}).bindPopup(popHtml('#f97316','⚖ Weigh Bridge','Max GVW: 40T · RC, Fitness, Permit required')).addTo(LAYERS.weigh));
+
+  // Fuel stations
+  [[21.14,79.08],[25.00,85.00],[22.30,73.18],[30.73,76.77],[17.68,83.21],[26.86,80.93]].forEach(f=>
+    L.marker(f,{icon:mkIcon('⛽',19)}).bindPopup(popHtml('#22c55e','⛽ Diesel Point','24/7 · FASTag · Bulk available')).addTo(LAYERS.fuel));
+
+  // Toll plazas
+  [[19.10,72.86],[28.50,77.05],[13.05,80.15],[22.55,88.40],[18.55,73.90],[26.90,75.81]].forEach(t=>
+    L.marker(t,{icon:mkIcon('💰',19)}).bindPopup(popHtml('#a855f7','💰 Toll Plaza','FASTag lane · Cash accepted')).addTo(LAYERS.toll));
+
+  // Police
+  [[28.62,77.15],[19.12,72.85],[13.07,80.22],[22.59,88.38],[18.57,73.87]].forEach(t=>
+    L.marker(t,{icon:mkIcon('🚔',19)}).bindPopup(popHtml('#3b82f6','🚔 Police Checkpost','License, RC, Fitness, Permit required')).addTo(LAYERS.police));
+
+  // Fleet
+  FLEET_DATA.forEach(f=>{
+    const ic=f.status==='moving'?'🚛':f.status==='stopped'?'🅿':'⏸';
+    L.marker([f.lat,f.lng],{icon:mkIcon(ic,20),zIndexOffset:500})
+      .bindPopup(popHtml('#38bdf8','🚛 '+f.num,`Driver: ${f.driver}<br>Status: ${f.status.toUpperCase()} · ${f.speed} km/h<br>Load: ${f.load} · Fuel: ${f.fuel}%`))
+      .addTo(MAP);
+  });
+
+  ['restrict','parking','food'].forEach(k=>LAYERS[k].addTo(MAP));
+}
+
+function toggleLayer(key,on){
+  LAYER_STATE[key]=on;
+  on?LAYERS[key].addTo(MAP):MAP.removeLayer(LAYERS[key]);
+  const pill=document.getElementById('pill-'+key); if(pill)pill.classList.toggle('on',on);
+  const cb=document.getElementById('tgl-'+key); if(cb)cb.checked=on;
+}
+function qToggle(key){toggleLayer(key,!LAYER_STATE[key]);}
+function setMapStyle(m){
+  if(m==='sat'&&!isSat){MAP.removeLayer(streetTile);satTile.addTo(MAP);isSat=true;}
+  else if(m==='street'&&isSat){MAP.removeLayer(satTile);streetTile.addTo(MAP);isSat=false;}
+  document.getElementById('btnSat').textContent=isSat?'🗺':'🛰';
+  // Note: route lines stay on top regardless of tile layer
+}
+function toggleSat(){setMapStyle(isSat?'street':'sat');}
+function locateMe(){
+  if(!navigator.geolocation){alert('Geolocation not supported.');return;}
+  navigator.geolocation.getCurrentPosition(pos=>{
+    MAP.setView([pos.coords.latitude,pos.coords.longitude],13);
+    L.marker([pos.coords.latitude,pos.coords.longitude],{icon:mkIcon('📍',30)})
+      .addTo(MAP).bindPopup(popHtml('#f59e0b','📍 Your Location','GPS position')).openPopup();
+  },()=>alert('Location denied. Enable GPS in browser settings.'));
+}
+
+/* ══════════════════════════════════════════
+   REAL ROAD ROUTING — OSRM
+   Uses public OSRM demo server (router.project-osrm.org)
+   Returns actual road-snapped polyline coordinates
+══════════════════════════════════════════ */
+async function fetchRealRoute(fromCoord, toCoord, profile='driving'){
+  const [fLat,fLng]=fromCoord, [tLat,tLng]=toCoord;
+  const url=`https://router.project-osrm.org/route/v1/${profile}/${fLng},${fLat};${tLng},${tLat}?overview=full&geometries=geojson&steps=true&annotations=false`;
+  const resp=await fetch(url);
+  if(!resp.ok)throw new Error('OSRM request failed: '+resp.status);
+  const data=await resp.json();
+  if(!data.routes||!data.routes.length)throw new Error('No route found');
+  const route=data.routes[0];
+  // GeoJSON coords are [lng,lat] — convert to [lat,lng] for Leaflet
+  const coords=route.geometry.coordinates.map(c=>[c[1],c[0]]);
+  const distM=route.distance; // metres
+  const durS=route.duration; // seconds
+  // Extract step-by-step instructions
+  const steps=[];
+  route.legs.forEach(leg=>{
+    leg.steps.forEach(step=>{
+      if(step.name||step.maneuver){
+        steps.push({
+          maneuver:step.maneuver.type,
+          modifier:step.maneuver.modifier||'',
+          name:step.name||'Unnamed road',
+          distM:step.distance,
+          durS:step.duration,
+          instruction:buildInstruction(step.maneuver.type,step.maneuver.modifier,step.name)
+        });
+      }
+    });
+  });
+  return {coords, distM, durS, steps};
+}
+
+function buildInstruction(type,modifier,name){
+  const road=name||'road';
+  const arrows={
+    'depart':'🚦','arrive':'🏁','turn left':'⬅','turn right':'➡','turn slight left':'↙','turn slight right':'↘',
+    'turn sharp left':'⬅','turn sharp right':'➡','straight':'⬆','continue':'⬆','merge':'↗','fork':'⑂',
+    'roundabout':'🔄','rotary':'🔄','exit roundabout':'↗','exit rotary':'↗','end of road':'⬆',
+    'on ramp':'↗','off ramp':'↘','use lane':'⬆','new name':'⬆',
+  };
+  let arrow='⬆';
+  if(type==='depart')arrow='🚦';
+  else if(type==='arrive')arrow='🏁';
+  else if(type==='roundabout'||type==='rotary')arrow='🔄';
+  else if(modifier){
+    const k=type.includes('turn')?'turn '+modifier:modifier;
+    arrow=arrows[k]||arrows[modifier]||'⬆';
+  }
+  if(type==='depart')return {arrow,text:'Depart from '+road,type:'start'};
+  if(type==='arrive')return {arrow,text:'Arrived at destination! 🎉',type:'end'};
+  if(type==='roundabout'||type==='rotary')return {arrow,text:'Take roundabout onto '+road,type:'roundabout'};
+  const modText=modifier?modifier.replace(/_/g,' ')+' ':' ';
+  const typeText=type.replace(/_/g,' ');
+  return {arrow,text:'Turn '+modText+'onto '+road,type:typeText};
+}
+
+/* ══════════════════════════════════════════
+   ROUTE PLANNING — MAIN FUNCTION
+══════════════════════════════════════════ */
+let navActive=false, navTimer=null, navIdx=0, NAV_STEPS=[], NAV_ROUTE={};
+
+async function planRoute(){
+  const from=document.getElementById('fromInput').value.trim();
+  const to=document.getElementById('toInput').value.trim();
+  if(!from||!to){alert('Enter both From and To locations.');return;}
+
+  const fk=Object.keys(CITIES).find(c=>from.toLowerCase().includes(c.toLowerCase()));
+  const tk=Object.keys(CITIES).find(c=>to.toLowerCase().includes(c.toLowerCase()));
+
+  if(!fk||!tk){
+    alert('Please enter valid Indian city names (e.g. Delhi, Mumbai, Chennai)');
+    return;
+  }
+
+  const fC=CITIES[fk], tC=CITIES[tk];
+
+  // Clear previous route
+  clearRoute();
+
+  // Show loading
+  const loadEl=document.getElementById('routeLoading');
+  const loadMsg=document.getElementById('routeLoadingMsg');
+  loadEl.classList.add('show');
+  loadMsg.textContent=`Fetching real road route: ${fk} → ${tk}...`;
+
+  document.getElementById('routeResult').innerHTML='';
+
+  try {
+    const profile=document.getElementById('routePref').value||'driving';
+    loadMsg.textContent=`Routing via OSRM (${profile})...`;
+
+    const routeData=await fetchRealRoute(fC, tC, profile==='driving-hgv'?'driving':profile);
+
+    loadEl.classList.remove('show');
+
+    FULL_ROUTE_COORDS=routeData.coords;
+    const distKm=Math.round(routeData.distM/1000);
+    const hrs=Math.floor(routeData.durS/3600);
+    const mins=Math.round((routeData.durS%3600)/60);
+    const toll=Math.round(distKm*1.3);
+    const fuel=Math.round(distKm/3.8*1.3);
+    const dep=document.getElementById('depTime').value;
+    const cargo=document.getElementById('cargoType').value;
+
+    NAV_ROUTE={from:fk,to:tk,dist:distKm,hrs,mins,toll,fuel,dep,fC,tC};
+    // Build nav steps from OSRM steps
+    NAV_STEPS=routeData.steps.map((s,i)=>({
+      arrow:s.instruction.arrow,
+      dir:s.instruction.text,
+      street:s.name,
+      dist:Math.round(s.distM/1000*10)/10,
+      type:s.instruction.type
+    }));
+    if(!NAV_STEPS.length){
+      NAV_STEPS=[
+        {arrow:'🚦',dir:'Depart from '+fk,street:fk+' city',dist:0,type:'start'},
+        {arrow:'⬆',dir:'Follow the highlighted route',street:'Main highway',dist:Math.round(distKm*.5),type:'straight'},
+        {arrow:'🏁',dir:'Arrive at '+tk,street:tk+' city',dist:0,type:'end'}
+      ];
+    }
+
+    // Draw route on map — REAL ROAD PATH
+    const shadow=L.polyline(FULL_ROUTE_COORDS,{color:'#1e3a5f',weight:14,opacity:.65}).addTo(MAP);
+    const glow=L.polyline(FULL_ROUTE_COORDS,{color:'#38bdf8',weight:8,opacity:.2}).addTo(MAP);
+    const main=L.polyline(FULL_ROUTE_COORDS,{color:'#38bdf8',weight:5,opacity:.98}).addTo(MAP);
+
+    startMarker=L.marker(fC,{icon:mkIcon('🟢',30),zIndexOffset:1500}).addTo(MAP)
+      .bindPopup(popHtml('#10b981','🟢 START: '+fk,'Departure: '+dep));
+    endMarker=L.marker(tC,{icon:mkIcon('🏁',30),zIndexOffset:1500}).addTo(MAP)
+      .bindPopup(popHtml('#ef4444','🏁 DESTINATION: '+tk,'Arrival: +'+hrs+'h '+mins+'m'));
+
+    routePolylines=[shadow,glow,main];
+
+    // Fit map to route
+    MAP.fitBounds(main.getBounds(),{padding:[60,60]});
+
+    // Show progress bar
+    const prog=document.getElementById('routeProgressBar');
+    prog.textContent=`✅ REAL ROAD ROUTE: ${fk} → ${tk} · ${distKm} km · ${routeData.coords.length} waypoints`;
+    prog.classList.add('show');
+    setTimeout(()=>prog.classList.remove('show'),5000);
+
+    // Place animated truck at start
+    truckMarker=L.marker(fC,{icon:mkTruckIcon(),zIndexOffset:2000}).addTo(MAP);
+    truckAnimIdx=0;
+
+    // Update analysis
+    document.getElementById('anToll').textContent='₹'+toll;
+    document.getElementById('anFuel').textContent=fuel+'L';
+    document.getElementById('anSpeed').innerHTML=Math.round(distKm/(routeData.durS/3600)*10)/10+'<span style="font-size:14px"> km/h</span>';
+
+    const nearby=FOOD_DATA.filter(f=>{
+      const mn=Math.min(fC[0],tC[0])-1.8, mx=Math.max(fC[0],tC[0])+1.8;
+      const mln=Math.min(fC[1],tC[1])-1.8, mlx=Math.max(fC[1],tC[1])+1.8;
+      return f.lat>=mn&&f.lat<=mx&&f.lng>=mln&&f.lng<=mlx;
+    }).length;
+
+    document.getElementById('routeResult').innerHTML=`
+      <div class="route-result" style="margin-top:9px;">
+        <div class="route-title">📍 ${fk} ➜ ${tk}</div>
+        <div class="route-row"><span class="route-row-icon">🛣</span><span>Real road distance: <b style="color:var(--text)">${distKm} km</b></span></div>
+        <div class="route-row"><span class="route-row-icon">⏱</span><span>Est. time: <b style="color:var(--text)">${hrs}h ${mins}min</b> · Depart ${dep}</span></div>
+        <div class="route-row"><span class="route-row-icon">💰</span><span>Est. toll: <b style="color:var(--amber)">₹${toll}</b></span></div>
+        <div class="route-row"><span class="route-row-icon">⛽</span><span>Est. fuel: <b style="color:var(--orange)">${fuel}L</b> · ~₹${Math.round(fuel*92)}</span></div>
+        <div class="route-row"><span class="route-row-icon">🍽</span><span>${nearby} food stops along route</span></div>
+        <div class="route-row"><span class="route-row-icon">📍</span><span style="color:var(--green);font-size:10px"><b>✅ REAL ROAD PATH</b> — follows actual roads via OSRM</span></div>
+        <div class="route-row" style="color:var(--red)"><span class="route-row-icon">⚠</span><span>Check time restrictions at destination!</span></div>
+      </div>
+      <button class="btn-action sky" onclick="startNav()" style="margin-top:6px;">▶ START IN-APP NAVIGATION 🧭</button>
+      <button class="btn-action ghost" onclick="openGoogleMapsNav()" style="margin-top:5px;">🗺 OPEN GOOGLE MAPS NAV</button>`;
+
+  } catch(err) {
+    loadEl.classList.remove('show');
+    console.error('Route fetch error:', err);
+
+    // Fallback: straight line with warning
+    const fC2=CITIES[fk], tC2=CITIES[tk];
+    const distKm2=Math.round(haversine(fC2,tC2));
+    const toll2=Math.round(distKm2*1.3);
+    const fuel2=Math.round(distKm2/3.8*1.3);
+    NAV_ROUTE={from:fk,to:tk,dist:distKm2,hrs:Math.floor(distKm2/50),mins:0,toll:toll2,fuel:fuel2,dep:document.getElementById('depTime').value,fC:fC2,tC:tC2};
+
+    // Draw fallback curved route
+    const wpts=genApproxWaypoints(fC2,tC2);
+    const shadow2=L.polyline(wpts,{color:'#1e3a5f',weight:12,opacity:.5}).addTo(MAP);
+    const main2=L.polyline(wpts,{color:'#f59e0b',weight:5,opacity:.9,dashArray:'10,5'}).addTo(MAP);
+    startMarker=L.marker(fC2,{icon:mkIcon('🟢',30),zIndexOffset:1500}).addTo(MAP);
+    endMarker=L.marker(tC2,{icon:mkIcon('🏁',30),zIndexOffset:1500}).addTo(MAP);
+    routePolylines=[shadow2,main2];
+    FULL_ROUTE_COORDS=wpts;
+    MAP.fitBounds(main2.getBounds(),{padding:[60,60]});
+    truckMarker=L.marker(fC2,{icon:mkTruckIcon(),zIndexOffset:2000}).addTo(MAP);
+
+    document.getElementById('routeResult').innerHTML=`
+      <div class="route-result" style="margin-top:9px;border-color:rgba(245,158,11,.4)">
+        <div class="route-title">📍 ${fk} ➜ ${tk}</div>
+        <div style="background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);border-radius:7px;padding:7px 10px;margin-bottom:7px;font-size:10px;color:var(--amber)">
+          ⚠ OSRM offline — showing approximate route. For real roads, tap Google Maps Nav.
+        </div>
+        <div class="route-row"><span class="route-row-icon">🛣</span><span>Approx. ${distKm2} km</span></div>
+        <div class="route-row"><span class="route-row-icon">💰</span><span>Est. toll: <b style="color:var(--amber)">₹${toll2}</b></span></div>
+      </div>
+      <button class="btn-action sky" onclick="startNav()" style="margin-top:6px;">▶ START NAVIGATION 🧭</button>
+      <button class="btn-action ghost" onclick="openGoogleMapsNav()" style="margin-top:5px;">🗺 GOOGLE MAPS (Real Roads)</button>`;
+
+    NAV_STEPS=buildFallbackSteps(fk,tk,distKm2);
+  }
+}
+
+function clearRoute(){
+  routePolylines.forEach(l=>MAP&&MAP.removeLayer(l)); routePolylines=[];
+  if(startMarker){MAP.removeLayer(startMarker);startMarker=null;}
+  if(endMarker){MAP.removeLayer(endMarker);endMarker=null;}
+  if(truckMarker){MAP.removeLayer(truckMarker);truckMarker=null;}
+  if(truckAnimTimer){clearInterval(truckAnimTimer);truckAnimTimer=null;}
+  FULL_ROUTE_COORDS=[];
+}
+
+// Generate smooth approximate waypoints (used as fallback)
+function genApproxWaypoints(fC,tC){
+  const pts=[fC];
+  for(let i=1;i<8;i++){
+    const t=i/8;
+    pts.push([
+      fC[0]+(tC[0]-fC[0])*t+(Math.random()-.5)*1.2,
+      fC[1]+(tC[1]-fC[1])*t+(Math.random()-.5)*1.2
+    ]);
+  }
+  pts.push(tC); return pts;
+}
+
+function haversine(a,b){
+  const R=6371,dlat=(b[0]-a[0])*Math.PI/180,dlng=(b[1]-a[1])*Math.PI/180;
+  const x=Math.sin(dlat/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dlng/2)**2;
+  return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+}
+
+function buildFallbackSteps(from,to,dist){
+  const hw=['NH44','NH48','NH8','NH19','NH16'][Math.floor(Math.random()*5)];
+  return [
+    {arrow:'🚦',dir:'Depart from '+from,street:'City exit road',dist:0,type:'start'},
+    {arrow:'⬆',dir:'Head towards highway',street:'Follow signs to '+hw,dist:8,type:'straight'},
+    {arrow:'➡',dir:'Take right at highway junction',street:hw+' Expressway entry',dist:3,type:'right'},
+    {arrow:'⬆',dir:'Continue on '+hw,street:'Highway mainline',dist:Math.round(dist*.4),type:'straight'},
+    {arrow:'💰',dir:'Toll Plaza ahead',street:'Prepare FASTag — ₹'+Math.round(dist*0.52),dist:Math.round(dist*.3),type:'toll'},
+    {arrow:'⬆',dir:'Continue after toll',street:hw+' — Clear stretch',dist:Math.round(dist*.25),type:'straight'},
+    {arrow:'↙',dir:'Take left at city bypass',street:to+' bypass — Follow signs',dist:Math.round(dist*.05),type:'left'},
+    {arrow:'🏁',dir:'Arrive at '+to,street:to+' city — You have arrived!',dist:0,type:'end'},
+  ];
+}
+
+/* ══════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════ */
+function startNav(){
+  if(!NAV_STEPS.length){alert('Plan a route first!');return;}
+  navActive=true; navIdx=0;
+  document.getElementById('btnNav').classList.add('on');
+  document.getElementById('navHUD').classList.add('visible');
+  document.getElementById('navStatusBar').style.display='flex';
+  setTab('navigate'); updateNavDisplay();
+
+  // Auto-advance steps
+  navTimer=setInterval(()=>{if(navActive&&navIdx<NAV_STEPS.length-1)advNav(1);},14000);
+
+  // Animate truck along real road
+  if(FULL_ROUTE_COORDS.length>1){
+    truckAnimIdx=0;
+    truckAnimTimer=setInterval(animateTruck,300);
+  }
+}
+
+function animateTruck(){
+  if(!truckMarker||!FULL_ROUTE_COORDS.length){clearInterval(truckAnimTimer);return;}
+  truckAnimIdx=(truckAnimIdx+1)%FULL_ROUTE_COORDS.length;
+  truckMarker.setLatLng(FULL_ROUTE_COORDS[truckAnimIdx]);
+  // Smooth follow in nav mode
+  if(navActive&&truckAnimIdx%25===0){
+    MAP.setView(FULL_ROUTE_COORDS[truckAnimIdx],MAP.getZoom(),{animate:true,duration:.5});
+  }
+}
+
+function advNav(dir){
+  navIdx=Math.max(0,Math.min(NAV_STEPS.length-1,navIdx+dir));
+  updateNavDisplay();
+  if(navIdx>=NAV_STEPS.length-1){
+    clearInterval(navTimer); clearInterval(truckAnimTimer);
+    navActive=false;
+    setTimeout(()=>{
+      document.getElementById('navHUD').classList.remove('visible');
+      document.getElementById('btnNav').classList.remove('on');
+      document.getElementById('navStatusBar').style.display='none';
+      alert('🏁 ARRIVED!\n\n'+NAV_ROUTE.from+' ➜ '+NAV_ROUTE.to+'\n'+NAV_ROUTE.dist+'km · ₹'+NAV_ROUTE.toll+' toll');
+    },500);
+  }
+}
+
+function updateNavDisplay(){
+  const s=NAV_STEPS[navIdx];
+  if(!s)return;
+  const rem=NAV_STEPS.slice(navIdx).reduce((a,x)=>a+(x.dist||0),0);
+  const etaMin=Math.round(rem/50*60);
+  const etaH=Math.floor(etaMin/60), etaM=etaMin%60;
+  const next=NAV_STEPS[navIdx+1];
+  const spd=Math.max(20,55+Math.floor(Math.random()*20)-Math.floor(Math.random()*15));
+  // Update HUD
+  document.getElementById('hudArrow').textContent=s.arrow;
+  document.getElementById('hudDist').textContent=s.dist>0?s.dist:'~0';
+  document.getElementById('hudUnit').textContent=s.dist>1?'km':'m';
+  document.getElementById('hudStreet').textContent=s.street||s.dir;
+  document.getElementById('hudNext').textContent=next?'Then: '+next.arrow+' '+next.dir:'Final step';
+  document.getElementById('hudETA').textContent=etaH>0?etaH+'h '+etaM+'m':etaM+'min';
+  document.getElementById('hudRemKm').textContent=Math.round(rem);
+  document.getElementById('hudSpeed').textContent=spd;
+  document.getElementById('hudToll').textContent=NAV_ROUTE.toll?'₹'+NAV_ROUTE.toll:'—';
+  // Sidebar nav
+  document.getElementById('navContent').innerHTML=`
+    <div class="nav-header">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="nav-arrow-large">${s.arrow}</span>
+        <div>
+          <div class="nav-instruction">${s.dir}</div>
+          <div class="nav-street">${s.street||''}</div>
+        </div>
+      </div>
+      ${s.dist>0?`<div style="font-size:10px;color:var(--muted);margin-top:4px;font-family:'Share Tech Mono',monospace">In ${s.dist} km</div>`:''}
+      <div class="nav-eta-bar" style="margin-top:8px">
+        <div class="nav-eta-item"><div class="nav-eta-val" style="color:var(--green)">${etaH>0?etaH+'h ':''} ${etaM}m</div><div class="nav-eta-lbl">ETA</div></div>
+        <div class="nav-eta-item"><div class="nav-eta-val" style="color:var(--sky)">${Math.round(rem)}</div><div class="nav-eta-lbl">KM LEFT</div></div>
+        <div class="nav-eta-item"><div class="nav-eta-val" style="color:var(--amber)">${spd}</div><div class="nav-eta-lbl">KM/H</div></div>
+      </div>
+    </div>
+    <div class="step-list">
+      ${NAV_STEPS.map((st,i)=>`
+        <div class="step-item ${i===navIdx?'current':i<navIdx?'done':''}">
+          <div class="step-num">${st.arrow}</div>
+          <div>
+            <div class="step-text">${st.dir}</div>
+            <div class="step-meta">${st.street||''}${st.dist>0?' · '+st.dist+' km':''}</div>
+          </div>
+        </div>`).join('')}
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px">
+      <button class="btn-action ghost" onclick="advNav(-1)" style="padding:8px;font-size:12px" ${navIdx===0?'disabled':''}>◀ PREV</button>
+      <button class="btn-action sky" onclick="advNav(1)" style="padding:8px;font-size:12px" ${navIdx>=NAV_STEPS.length-1?'disabled':''}>NEXT ▶</button>
+    </div>
+    <button class="btn-action red" onclick="stopNav()" style="padding:9px;font-size:13px">⏹ STOP NAVIGATION</button>
+    <button onclick="openGoogleMapsNav()" style="width:100%;margin-top:5px;padding:9px;border:none;border-radius:8px;background:var(--gS);color:var(--sky);border:1.5px solid rgba(56,189,248,.4);font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:13px;cursor:pointer;letter-spacing:1px;">🗺 SWITCH TO GOOGLE MAPS</button>`;
+}
+
+function stopNav(){
+  clearInterval(navTimer); clearInterval(truckAnimTimer);
+  navActive=false;
+  document.getElementById('navHUD').classList.remove('visible');
+  document.getElementById('btnNav').classList.remove('on');
+  document.getElementById('navStatusBar').style.display='none';
+  document.getElementById('navContent').innerHTML=`<div style="text-align:center;padding:28px 10px;color:var(--muted)"><div style="font-size:54px;margin-bottom:12px;opacity:.3">🧭</div><div style="font-size:14px;font-weight:700;color:var(--muted2)">Navigation stopped</div><div style="font-size:11px;margin-top:7px;line-height:1.7">Go to <b style="color:var(--amber)">🗺 ROUTE</b> tab to plan again</div></div>`;
+}
+function toggleNavMode(){navActive?stopNav():setTab('route');}
+function openGoogleMapsNav(){
+  const f=document.getElementById('fromInput').value.trim()||'Current Location';
+  const t=document.getElementById('toInput').value.trim();
+  if(!t){alert('Enter a destination first.');return;}
+  window.open(`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(f)}&destination=${encodeURIComponent(t)}&travelmode=driving`,'_blank');
+}
+
+/* ══════════════════════════════════════════
+   TABS
+══════════════════════════════════════════ */
+function setTab(name){
+  document.querySelectorAll('.tab-btn').forEach(t=>t.classList.toggle('active',t.getAttribute('onclick').includes("'"+name+"'")));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  const pane=document.getElementById('tab-'+name);
+  if(pane)pane.classList.add('active');
+}
+function pickLorry(el){document.querySelectorAll('.lorry-card').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');}
+
+let foodFilter='all';
+function setFoodFilter(f){foodFilter=f;renderFood();}
+function renderFood(){
+  const q=(document.getElementById('foodSearch')||{}).value||'';
+  let fd=[...FOOD_DATA];
+  if(q)fd=fd.filter(f=>[f.n,f.city,f.hw,f.desc].some(s=>s.toLowerCase().includes(q.toLowerCase())));
+  if(foodFilter==='veg')fd=fd.filter(f=>f.diet==='veg');
+  else if(foodFilter==='nonveg')fd=fd.filter(f=>f.diet==='nonveg');
+  else if(foodFilter==='dhaba')fd=fd.filter(f=>f.type==='dhaba');
+  else if(foodFilter==='chai')fd=fd.filter(f=>f.type==='chai');
+  else if(foodFilter==='open24')fd=fd.filter(f=>f.open==='24/7');
+  const el=document.getElementById('foodList'); if(!el)return;
+  el.innerHTML=fd.map(f=>{
+    const ic=f.type==='chai'?'☕':f.type==='snacks'?'🥨':'🍽';
+    const dc=f.diet==='veg'?'var(--green)':f.diet==='nonveg'?'var(--red)':'var(--amber)';
+    return `<div class="food-card" onclick="MAP&&MAP.setView([${f.lat},${f.lng}],14)">
+      <div class="food-card-header"><div class="food-name">${ic} ${f.n}</div><div class="food-rating">⭐ ${f.r}</div></div>
+      <div class="food-tags">
+        <span class="badge" style="background:rgba(${f.diet==='veg'?'16,185,129':f.diet==='nonveg'?'239,68,68':'245,158,11'},.1);color:${dc}">${f.diet==='veg'?'🥗 VEG':f.diet==='nonveg'?'🍗 NON-VEG':'🍽 BOTH'}</span>
+        <span class="badge badge-orange">${f.hw}</span>
+        ${f.open==='24/7'?'<span class="badge badge-green">🌙 24/7</span>':''}
+      </div>
+      <div class="food-desc">${f.desc}</div>
+      <div class="food-info"><span>📍 ${f.city}</span><span>💰 ${f.price}</span><span>🕐 ${f.open}</span></div>
+    </div>`;
+  }).join('');
+}
+
+function renderParking(){
+  const q=(document.getElementById('parkSearch')||{}).value||'';
+  const el=document.getElementById('parkList'); if(!el)return;
+  let pd=[...PARKING_DATA];
+  if(q)pd=pd.filter(p=>[p.n,p.city].some(x=>x.toLowerCase().includes(q.toLowerCase())));
+  el.innerHTML=pd.map(p=>{
+    const pct=p.avail===0?0:Math.round(p.avail/p.slots*100);
+    const c=p.avail===0?'var(--red)':pct<20?'var(--amber)':'var(--green)';
+    return `<div class="park-card" onclick="MAP&&MAP.setView([${p.lat},${p.lng}],13)">
+      <div class="park-header"><div class="park-name">🅿 ${p.n}</div>
+        <span class="badge" style="background:${p.avail===0?'var(--gR)':'var(--gG)'};color:${c}">${p.avail===0?'FULL':p.avail+' FREE'}</span>
+      </div>
+      <div class="avail-bar"><div class="avail-fill" style="width:${pct}%;background:${c}"></div></div>
+      <div style="font-size:10px;color:var(--muted2);display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px"><span>📍 ${p.city}</span><span>📏 ${p.dist}</span><span>🚛 ${pct}% free</span></div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:5px">${p.f.map(x=>`<span class="badge badge-sky" style="font-size:8px">${x}</span>`).join('')}</div>
+      <div style="font-size:9px">📞 ${p.ph} · <a href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=driving" target="_blank" style="color:var(--sky)">📍 Directions</a></div>
+    </div>`;
+  }).join('');
+  const f=PARKING_DATA.reduce((a,p)=>a+p.avail,0);
+  const e=document.getElementById('parkingFree'); if(e)e.textContent=f.toLocaleString('en-IN');
+  const e2=document.getElementById('pkFreeTotal'); if(e2)e2.textContent=f.toLocaleString('en-IN');
+}
+
+let alertFilter='all';
+function setAlertFilter(f){alertFilter=f;renderAlerts();}
+function renderAlerts(){
+  const el=document.getElementById('alertList'); if(!el)return;
+  let ad=[...ALERTS_DATA];
+  if(alertFilter!=='all')ad=ad.filter(a=>a.cat===alertFilter);
+  el.innerHTML=ad.map(a=>{
+    const cls=a.urgent?'alert-danger':a.cat==='traffic'?'alert-warn':a.cat==='info'?'alert-info':'alert-ok';
+    return `<div class="info-card ${cls}">
+      <div class="card-head"><span>${a.icon}</span><span class="card-title">${a.title}</span>${a.urgent?'<span class="badge badge-red" style="font-size:8px;margin-left:auto">URGENT</span>':''}</div>
+      <div class="card-body">${a.body}</div>
+      <div class="card-meta">📍 ${a.loc} ${a.tags.map(t=>`<span class="badge" style="background:rgba(0,0,0,.25)">${t}</span>`).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+let svcFilter='all';
+function setSvcFilter(f){svcFilter=f;renderService();}
+function renderService(){
+  const q=(document.getElementById('svcSearch')||{}).value||'';
+  const el=document.getElementById('serviceList'); if(!el)return;
+  let sd=[...SERVICE_DATA];
+  if(svcFilter!=='all')sd=sd.filter(s=>s.type===svcFilter);
+  if(q)sd=sd.filter(s=>[s.n,s.city,s.desc].some(x=>x.toLowerCase().includes(q.toLowerCase())));
+  el.innerHTML=sd.map(s=>`<div class="info-card alert-purple" style="cursor:pointer" onclick="MAP&&MAP.setView([${s.lat},${s.lng}],13)">
+    <div class="card-head"><span>${s.icon}</span><span class="card-title">${s.n}</span></div>
+    <div class="card-body">${s.desc}</div>
+    <div class="card-meta">📍 ${s.city} · ${s.dist} · ⭐ ${s.r} · 🕐 ${s.open}<br>📞 ${s.ph}</div>
+  </div>`).join('');
+}
+
+function renderFleet(){
+  const el=document.getElementById('fleetList'); if(!el)return;
+  el.innerHTML=FLEET_DATA.map(f=>`<div class="fleet-card" onclick="MAP&&MAP.setView([${f.lat},${f.lng}],13)">
+    <div class="fleet-card-header">
+      <div class="fleet-num">${f.status==='moving'?'🚛':f.status==='stopped'?'🛑':'⏸'} ${f.num}</div>
+      <span class="fleet-status ${f.status}">${f.status.toUpperCase()}</span>
+    </div>
+    <div class="fleet-info">
+      <span>👤 ${f.driver}</span><span>📍 ${f.loc.substring(0,22)}</span>
+      <span>⚡ ${f.speed} km/h</span><span>📦 ${f.load}</span>
+      <span style="color:${f.fuel<30?'var(--red)':f.fuel<50?'var(--amber)':'var(--green)'}">⛽ ${f.fuel}%</span>
+      <span style="color:var(--muted)">${f.fuel<30?'⚠ Low Fuel':f.fuel<50?'Moderate':'Good'}</span>
+    </div>
+  </div>`).join('');
+}
+
+function renderWeather(){
+  const el=document.getElementById('weatherContent'); if(!el)return;
+  el.innerHTML=`<div style="margin-bottom:8px;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:900;color:var(--sky);letter-spacing:1px;">⛅ ROUTE WEATHER</div>`+
+  WEATHER_DATA.map(w=>{
+    const riskC=w.risk==='high'?'var(--red)':w.risk==='medium'?'var(--amber)':'var(--green)';
+    return `<div class="weather-card">
+      <div class="weather-main"><div class="weather-icon-big">${w.icon}</div>
+        <div><div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700">${w.city}</div>
+          <div class="weather-temp">${w.temp}°C</div><div class="weather-desc">${w.cond}</div></div></div>
+      <div class="weather-grid">
+        <div class="weather-item"><div class="weather-item-val">${w.wind}</div><div class="weather-item-lbl">km/h</div></div>
+        <div class="weather-item"><div class="weather-item-val">${w.humidity}%</div><div class="weather-item-lbl">HUMIDITY</div></div>
+        <div class="weather-item"><div class="weather-item-val">${w.vis}km</div><div class="weather-item-lbl">VIS</div></div>
+      </div>
+      <div style="margin-top:6px;font-size:10px;padding:5px 8px;border-radius:5px;background:rgba(26,48,80,.4);display:flex;justify-content:space-between">
+        <span>🛣 ${w.road}</span><span style="color:${riskC};font-weight:700">RISK: ${w.risk.toUpperCase()}</span></div>
+    </div>`;
+  }).join('');
+}
+
+function renderLogbook(){
+  const el=document.getElementById('logbookList'); if(!el)return;
+  el.innerHTML=LOGBOOK_DATA.map(e=>`<div class="logbook-entry">
+    <div class="log-header">
+      <div class="log-date">📅 ${e.date}</div>
+      <span style="background:var(--gG);color:var(--green);padding:2px 7px;border-radius:4px;font-size:9px;font-family:'Barlow Condensed',sans-serif;font-weight:700">✅ COMPLETED</span>
+    </div>
+    <div style="font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;margin-bottom:4px">${e.from} ➜ ${e.to}</div>
+    <div class="log-detail">${e.cargo} · ${e.notes}</div>
+    <div class="log-stats">
+      <span>🛣 ${e.dist}km</span><span>⏱ ${e.hrs}h</span><span>💰 ₹${e.toll}</span><span>⛽ ${e.fuel}L</span>
+    </div>
+  </div>`).join('');
+}
+
+function addLogEntry(){
+  const from=document.getElementById('fromInput').value.trim()||'—';
+  const to=document.getElementById('toInput').value.trim()||'—';
+  const today=new Date().toISOString().split('T')[0];
+  LOGBOOK_DATA.unshift({date:today,from,to,dist:NAV_ROUTE.dist||0,hrs:NAV_ROUTE.hrs||0,toll:NAV_ROUTE.toll||0,fuel:NAV_ROUTE.fuel||0,cargo:document.getElementById('cargoType').value,status:'completed',notes:'Added manually.'});
+  renderLogbook(); setTab('logbook');
+}
+
+function renderAnalysis(){
+  const trafEl=document.getElementById('trafficBars'); if(!trafEl)return;
+  const cityT={};
+  TRAFFIC_SEGS.forEach(s=>{if(!cityT[s.city]||s.lvl>cityT[s.city].lvl)cityT[s.city]={lvl:s.lvl,speed:s.speed};});
+  trafEl.innerHTML=Object.entries(cityT).map(([c,d])=>{
+    const col=TCOLS[d.lvl];
+    return `<div class="bar-chart-row"><div class="bar-chart-label">${c}</div><div class="bar-chart-track"><div class="bar-chart-fill" style="width:${Math.round((d.lvl+1)/4*100)}%;background:${col}"></div></div><div class="bar-chart-val" style="color:${col}">${TLBLS[d.lvl]}</div></div>`;
+  }).join('');
+  const parkEl=document.getElementById('parkingBars');
+  if(parkEl)parkEl.innerHTML=PARKING_DATA.map(p=>{
+    const pct=p.avail===0?0:Math.round(p.avail/p.slots*100);
+    const col=pct===0?'var(--red)':pct<20?'var(--amber)':'var(--green)';
+    return `<div class="bar-chart-row"><div class="bar-chart-label">${p.city}</div><div class="bar-chart-track"><div class="bar-chart-fill" style="width:${pct}%;background:${col}"></div></div><div class="bar-chart-val" style="color:${col}">${pct}%</div></div>`;
+  }).join('');
+  const cats={danger:0,traffic:0,restrict:0,info:0};
+  ALERTS_DATA.forEach(a=>cats[a.cat]=(cats[a.cat]||0)+1);
+  const maxA=Math.max(...Object.values(cats));
+  const alertCols={danger:'var(--red)',traffic:'var(--amber)',restrict:'var(--orange)',info:'var(--sky)'};
+  const alertEl=document.getElementById('alertBars');
+  if(alertEl)alertEl.innerHTML=Object.entries(cats).map(([k,v])=>`<div class="bar-chart-row"><div class="bar-chart-label">${k.toUpperCase()}</div><div class="bar-chart-track"><div class="bar-chart-fill" style="width:${maxA>0?Math.round(v/maxA*100):0}%;background:${alertCols[k]}"></div></div><div class="bar-chart-val" style="color:${alertCols[k]}">${v}</div></div>`).join('');
+  const hws={};
+  FOOD_DATA.forEach(f=>hws[f.hw]=(hws[f.hw]||0)+1);
+  const maxH=Math.max(...Object.values(hws));
+  const foodEl=document.getElementById('foodBars');
+  if(foodEl)foodEl.innerHTML=Object.entries(hws).map(([h,v])=>`<div class="bar-chart-row"><div class="bar-chart-label">${h}</div><div class="bar-chart-track"><div class="bar-chart-fill" style="width:${maxH>0?Math.round(v/maxH*100):0}%;background:var(--orange)"></div></div><div class="bar-chart-val" style="color:var(--orange)">${v}</div></div>`).join('');
+}
+
+/* ══════════════════════════════════════════
+   MODALS
+══════════════════════════════════════════ */
+function openModal(id){
+  document.getElementById(id).classList.add('open');
+  if(id==='trafficModal')buildTrafficModal();
+  if(id==='weatherModal')buildWeatherModal();
+  if(id==='tollModal')buildTollModal();
+  if(id==='profileModal')buildProfileModal();
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+
+function dispatchSOS(type){
+  const s=document.getElementById('sosSuccess');
+  s.textContent=`✅ ${type} DISPATCHED! Emergency services alerted. Location shared.`;
+  s.style.display='block';
+  setTimeout(()=>s.style.display='none',7000);
+}
+function callNumber(num){window.location.href='tel:'+num;}
+
+function buildTrafficModal(){
+  const el=document.getElementById('trafficModalBody'); if(!el)return;
+  const counts=[0,1,2,3].map(l=>TRAFFIC_SEGS.filter(s=>s.lvl===l).length);
+  el.innerHTML=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px">
+    ${TLBLS.map((l,i)=>`<div style="background:var(--card);border:1px solid ${TCOLS[i]}33;border-radius:9px;padding:10px;text-align:center"><div style="font-family:'Teko',sans-serif;font-size:30px;font-weight:600;color:${TCOLS[i]}">${counts[i]}</div><div style="font-size:9px;color:var(--muted)">${l.toUpperCase()}</div></div>`).join('')}
+  </div>
+  ${TRAFFIC_SEGS.map(s=>`
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;padding:8px 10px;background:var(--card);border-radius:7px;border-left:3px solid ${TCOLS[s.lvl]}">
+      <div style="flex:1"><div style="font-size:12px;font-weight:700;font-family:'Barlow Condensed',sans-serif">${s.name}</div><div style="font-size:10px;color:var(--muted)">${s.city} · ${s.hw}</div></div>
+      <span style="color:${TCOLS[s.lvl]};font-weight:700;font-size:10px">${TLBLS[s.lvl]}</span>
+      <span style="color:var(--muted2);font-size:10px">${s.speed} km/h</span>
+    </div>`).join('')}`;
+}
+function buildWeatherModal(){
+  const el=document.getElementById('weatherModalBody'); if(!el)return;
+  el.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    ${WEATHER_DATA.map(w=>{
+      const rC=w.risk==='high'?'var(--red)':w.risk==='medium'?'var(--amber)':'var(--green)';
+      return `<div style="background:var(--card);border:1px solid var(--border);border-radius:9px;padding:10px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:26px">${w.icon}</span>
+          <div><div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700">${w.city}</div>
+          <div style="font-family:'Teko',sans-serif;font-size:22px;font-weight:600">${w.temp}°C</div></div></div>
+        <div style="font-size:10px;color:var(--muted2);margin-bottom:5px">${w.cond}</div>
+        <div style="font-size:9px;color:var(--muted);display:grid;grid-template-columns:1fr 1fr;gap:3px">
+          <span>💨 ${w.wind} km/h</span><span>💧 ${w.humidity}%</span>
+          <span>👁 ${w.vis}km</span><span style="color:${rC};font-weight:700">⚠ ${w.risk.toUpperCase()}</span>
+        </div>
+        <div style="margin-top:5px;font-size:9px;padding:4px 6px;border-radius:4px;background:rgba(26,48,80,.4)">🛣 ${w.road}</div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+function buildTollModal(){
+  const el=document.getElementById('tollContent'); if(!el)return;
+  const lorry=document.querySelector('.lorry-card.sel .lorry-name')?.textContent||'LCV';
+  const lorryKey=lorry.includes('LCV')?'lcv':lorry.includes('MCV')?'mcv':lorry.includes('HCV')?'hcv':'trailer';
+  el.innerHTML=`<div style="margin-bottom:10px;font-size:11px;color:var(--muted2)">Rates for <b style="color:var(--amber)">${lorry.split('<')[0].trim()}</b></div>
+    <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:11px">
+      <thead><tr style="background:var(--card)"><th style="padding:8px;text-align:left;color:var(--muted2);font-size:9px">ROUTE</th><th style="padding:8px;text-align:right;color:var(--muted2);font-size:9px">KM</th><th style="padding:8px;text-align:right;color:var(--amber)">FASTTAG</th><th style="padding:8px;text-align:right;color:var(--muted)">CASH</th></tr></thead>
+      <tbody>${TOLL_ROUTES.map(r=>`<tr style="border-bottom:1px solid rgba(26,48,80,.4)"><td style="padding:8px;font-weight:600">${r.route}</td><td style="padding:8px;text-align:right;color:var(--muted)">${r.dist}</td><td style="padding:8px;text-align:right;color:var(--amber);font-weight:700">₹${r[lorryKey].toLocaleString('en-IN')}</td><td style="padding:8px;text-align:right;color:var(--muted)">₹${(r[lorryKey]*2).toLocaleString('en-IN')}</td></tr>`).join('')}</tbody>
+    </table></div>`;
+}
+function buildProfileModal(){
+  if(!CU)return;
+  document.getElementById('profileSub').textContent=CU.fleet+' · '+CU.veh+' Driver';
+  const el=document.getElementById('profileContent'); if(!el)return;
+  el.innerHTML=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
+    <div style="background:var(--card);border-radius:9px;padding:11px;text-align:center;border:1px solid var(--border)"><div style="font-family:'Teko',sans-serif;font-size:28px;font-weight:600;color:var(--amber)">${CU.trips}</div><div style="font-size:9px;color:var(--muted)">TRIPS</div></div>
+    <div style="background:var(--card);border-radius:9px;padding:11px;text-align:center;border:1px solid var(--border)"><div style="font-family:'Teko',sans-serif;font-size:28px;font-weight:600;color:var(--sky)">${(CU.km||0).toLocaleString('en-IN')}</div><div style="font-size:9px;color:var(--muted)">KM</div></div>
+    <div style="background:var(--card);border-radius:9px;padding:11px;text-align:center;border:1px solid var(--border)"><div style="font-family:'Teko',sans-serif;font-size:28px;font-weight:600;color:var(--green)">${LOGBOOK_DATA.length}</div><div style="font-size:9px;color:var(--muted)">LOGS</div></div>
+  </div>
+  <div style="background:var(--card);border-radius:9px;padding:11px;border:1px solid var(--border)">
+    <div style="font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:900;color:var(--amber);margin-bottom:8px">DRIVER DETAILS</div>
+    ${[['Name',CU.name],['Mobile',CU.mob],['Vehicle',CU.veh],['Fleet',CU.fleet]].map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(26,48,80,.4);font-size:12px"><span style="color:var(--muted)">${k}</span><b>${v}</b></div>`).join('')}
+  </div>`;
+}
+
+function calcFuel(){
+  const dist=parseFloat(document.getElementById('fc-dist').value)||0;
+  const mil=parseFloat(document.getElementById('fc-mileage').value)||4.5;
+  const price=parseFloat(document.getElementById('fc-price').value)||92;
+  const load=parseFloat(document.getElementById('fc-load').value)||1.2;
+  if(!dist){document.getElementById('fuelOutput').style.display='none';return;}
+  const litres=Math.round(dist/mil*load);
+  document.getElementById('fc-litres').textContent=litres+'L';
+  document.getElementById('fc-cost').textContent='₹'+(litres*price).toLocaleString('en-IN');
+  document.getElementById('fc-stops').textContent=Math.max(0,Math.floor(litres/400)-1)||'None';
+  document.getElementById('fuelOutput').style.display='block';
+}
+
+let trafficHUDVisible=false;
+function toggleTrafficHUD(){
+  trafficHUDVisible=!trafficHUDVisible;
+  document.getElementById('trafficHUD').classList.toggle('show',trafficHUDVisible);
+  if(trafficHUDVisible)buildTrafficHUD();
+}
+function buildTrafficHUD(){
+  const el=document.getElementById('trafficHUDBar'); if(!el)return;
+  const cityT={};
+  TRAFFIC_SEGS.forEach(s=>{if(!cityT[s.city]||s.lvl>cityT[s.city].lvl)cityT[s.city]={lvl:s.lvl,spd:s.speed};});
+  el.innerHTML=Object.entries(cityT).slice(0,9).map(([c,d])=>{
+    const col=TCOLS[d.lvl], h=Math.round((d.lvl+1)/4*42+4);
+    return `<div class="traf-bar-col"><div class="traf-bar-spd" style="color:${col}">${d.spd}</div><div class="traf-bar-outer"><div class="traf-bar-inner" style="height:${h}px;background:${col}"></div></div><div class="traf-bar-city">${c.substring(0,4).toUpperCase()}</div></div>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════════
+   SEARCH
+══════════════════════════════════════════ */
+const searchInput=document.getElementById('searchInput');
+const suggestDrop=document.getElementById('suggestDrop');
+searchInput&&searchInput.addEventListener('input',()=>{
+  const q=searchInput.value.toLowerCase();
+  if(!q){suggestDrop.style.display='none';return;}
+  const res=SUGGESTIONS.filter(s=>s.t.toLowerCase().includes(q)).slice(0,9);
+  if(!res.length){suggestDrop.style.display='none';return;}
+  suggestDrop.innerHTML=res.map(s=>`<div class="suggest-item" onclick="pickSuggest('${s.t}')">${s.i} ${s.t}</div>`).join('');
+  suggestDrop.style.display='block';
+});
+searchInput&&searchInput.addEventListener('keydown',e=>{if(e.key==='Enter'){doSearch();suggestDrop.style.display='none';}});
+document.addEventListener('click',e=>{if(!e.target.closest('.header-search'))suggestDrop.style.display='none';});
+function pickSuggest(t){searchInput.value=t;suggestDrop.style.display='none';doSearch();}
+function doSearch(){
+  if(!MAP_READY)return;
+  const q=searchInput.value.toLowerCase().trim();
+  const city=Object.keys(CITIES).find(c=>q.includes(c.toLowerCase()));
+  if(city){MAP.setView(CITIES[city],12);}
+  if(q.includes('food')||q.includes('dhaba'))toggleLayer('food',true),setTab('food');
+  if(q.includes('park'))toggleLayer('parking',true),setTab('parking');
+  if(q.includes('service')||q.includes('repair'))toggleLayer('service',true),setTab('service');
+  if(q.includes('traffic'))openModal('trafficModal');
+  if(q.includes('fuel'))openModal('fuelCalcModal');
+  if(q.includes('toll'))openModal('tollModal');
+  if(q.includes('restrict')||q.includes('timing'))openModal('restrictModal');
+  if(q.includes('weather'))setTab('weather');
+  if(q.includes('fleet'))setTab('fleet');
+  if(q.includes('danger'))toggleLayer('danger',true);
+}
+
+/* ══════════════════════════════════════════
+   CLOCK & RESTRICTIONS
+══════════════════════════════════════════ */
+function tick(){
+  const now=new Date();
+  const t=now.toTimeString().split(' ')[0];
+  const h=now.getHours(), isDay=h>=8&&h<22;
+  const el=document.getElementById('liveClock'); if(el)el.textContent='🕐 '+t+' IST';
+  const el2=document.getElementById('clockStatusBar'); if(el2)el2.textContent='🕐 '+t+' IST — '+(isDay?'⛔ Day Restrictions Active':'✅ Night Window Open');
+  if(el)el.style.color=isDay?'var(--red)':'var(--green)';
+}
+tick(); setInterval(tick,1000);
+
+function buildRestrictTable(){
+  const tb=document.getElementById('restrictBody'); if(!tb)return;
+  const h=new Date().getHours();
+  tb.innerHTML=TIME_RESTRICTIONS.map(r=>{
+    const active=h>=8&&h<22&&r.active;
+    return `<tr><td style="font-weight:700">${r.city}</td><td style="color:var(--red)">${r.restrict}</td><td style="color:var(--muted2)">${r.type}</td><td style="color:var(--green);font-weight:700">${r.window}</td><td><span class="badge ${active?'badge-red':'badge-green'}">${active?'⛔ ACTIVE':'✅ OPEN'}</span></td></tr>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════════
+   INIT
+══════════════════════════════════════════ */
+function buildAllUI(){
+  renderAlerts(); renderFood(); renderParking(); renderService();
+  renderFleet(); renderWeather(); renderLogbook(); renderAnalysis();
+  buildRestrictTable(); buildTrafficHUD();
+  const wd=WEATHER_DATA[0];
+  const wwi=document.getElementById('wwIcon'); if(wwi)wwi.textContent=wd.icon;
+  const wwt=document.getElementById('wwTemp'); if(wwt)wwt.textContent=wd.temp+'°C';
+  const wwc=document.getElementById('wwCond'); if(wwc)wwc.textContent=wd.cond;
+  const ht=document.getElementById('hdrTemp'); if(ht)ht.textContent=wd.temp+'°C';
+}
+
+// Particles
+(()=>{
+  const bg=document.getElementById('particles'); if(!bg)return;
+  for(let i=0;i<32;i++){
+    const p=document.createElement('div'); p.className='particle';
+    const sz=Math.random()*3+1;
+    p.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;animation-duration:${6+Math.random()*10}s;animation-delay:${Math.random()*10}s;--tx:${(Math.random()-.5)*130}px;background:${Math.random()>.6?'#f59e0b':'#38bdf8'};`;
+    bg.appendChild(p);
+  }
+})();
+</script>
+</body>
+</html>
